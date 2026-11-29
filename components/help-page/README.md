@@ -8,6 +8,8 @@ A help centre for a web app, as one folder of React components:
 - an optional live explorer that sends **read-only** requests, only for operations you list;
 - three columns on wide screens (the third only when it has content), two on medium ones, one on a phone.
 
+To have an agent write the pages and wire it up, use the [`create-help-centre`](../../plugins/develop/skills/create-help-centre/README.md) skill.
+
 It imports React and nothing else. It makes no network request of its own, writes no HTML and sets no inline styles, so it works under a strict Content Security Policy.
 
 ## Files
