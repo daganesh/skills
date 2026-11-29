@@ -6,7 +6,7 @@
     {
       "name": "develop",
       "source": "./plugins/develop",
-      "description": "project-design, delivery-pipeline, create-feedback-form, create-knowledge-base",
+      "description": "project-design, delivery-pipeline, create-feedback-form, create-help-centre, create-knowledge-base",
       "category": "development"
     },
     {

@@ -5,6 +5,7 @@
 | [project-design](../../plugins/develop/skills/project-design/README.md) | build | PRD → design, decision log, task plan |
 | [delivery-pipeline](../../plugins/develop/skills/delivery-pipeline/README.md) | build | designer / test-builder / implementer / reviewer agents work a task backlog |
 | [create-feedback-form](../../plugins/develop/skills/create-feedback-form/README.md) | build | in-app feedback form recipe |
+| [create-help-centre](../../plugins/develop/skills/create-help-centre/README.md) | build | help centre and agent-readable docs written from the code |
 | [create-knowledge-base](../../plugins/develop/skills/create-knowledge-base/README.md) | repo setup | `.agents/` knowledge base for a repo |
 | [plan-tests-for-change](../../plugins/test/skills/plan-tests-for-change/README.md) | testing | which tests a change needs |
 | [review-tests](../../plugins/test/skills/review-tests/README.md) | testing | audit a suite, open issues |
