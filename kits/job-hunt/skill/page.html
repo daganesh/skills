@@ -134,17 +134,29 @@ const ORDER = { H: 0, R: 0, "": 1, O: 2 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const key = r => "sent:" + r.url;
+// Text Claude wrote from job posts: escape everything, then let only <b> and </b> back in.
+const rich = s => esc(s).replace(/&lt;(\/?)b&gt;/g, "<$1b>");
+// Only http(s) links; anything else (javascript:, data:) becomes a dead link.
+const safeUrl = u => /^https?:\/\//i.test(String(u)) ? esc(u) : "#";
+// Ticks are stored by job ID (render.py's key()), the same thing the "what changed" diff
+// matches on, so a URL that changes format keeps its tick. "sent:<url>" is the older key.
+const key = r => "sent:" + (r.id || r.url);
+const oldKey = r => "sent:" + r.url;
 const isSent = r => {
-  try { return localStorage.getItem(key(r)) === "1"; } catch (e) { return false; }
+  try {
+    return localStorage.getItem(key(r)) === "1" || localStorage.getItem(oldKey(r)) === "1";
+  } catch (e) { return false; }
 };
 const setSent = (r, v) => {
-  try { v ? localStorage.setItem(key(r), "1") : localStorage.removeItem(key(r)); } catch (e) {}
+  try {
+    if (v) localStorage.setItem(key(r), "1");
+    else { localStorage.removeItem(key(r)); localStorage.removeItem(oldKey(r)); }
+  } catch (e) {}
 };
 let track = "all", hideDone = false, newOnly = false, hybridOnly = false;
 
-document.title = D.name + "'s Job Hunt";
-$("h1").textContent = D.name + ": roles worth a shot";
+document.title = D.name ? D.name + "'s Job Hunt" : "Job Hunt";
+$("h1").textContent = (D.name ? D.name + ": r" : "R") + "oles worth a shot";
 let lede = esc(D.headline);
 if (D.wants.length) lede += " Looking for: " + D.wants.map(esc).join(" · ") + ".";
 $("lede").innerHTML = lede + " Tick a role when it's sent; the tick stays in this browser.";
@@ -154,7 +166,7 @@ $("meta").textContent = "Scanned " + D.date
 if (D.summary.length) {
   $("upd").hidden = false;
   $("updH").textContent = D.prevDate ? "What changed since " + D.prevDate : "What's in this scan";
-  $("updList").innerHTML = D.summary.map(s => "<li>" + s + "</li>").join("");
+  $("updList").innerHTML = D.summary.map(s => "<li>" + rich(s) + "</li>").join("");
 }
 for (const [k, label] of Object.entries(TRACKS)) {
   const b = document.createElement("button");
@@ -165,7 +177,7 @@ for (const [k, label] of Object.entries(TRACKS)) {
   $("sep").before(b);
 }
 $("links").innerHTML = D.links.map(([t, u]) =>
-  `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
+  `<li><a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
 const failedText = D.failed.length ? " (" + D.failed.join(", ") + ")" : "";
 $("note").textContent = `How this was built: ${D.boards} company job boards were read on `
   + `${D.date} (${D.jobs} open roles). Kept: roles in the right location, with a matching `
@@ -202,14 +214,14 @@ function card(r) {
   tags += (r.tracks || []).map(t => `<span class="tag">${esc(TRACKS[t] || t)}</span>`).join("");
   if (r.date) tags += `<span class="tag plain">${esc(r.date)}</span>`;
   c.innerHTML = `<div class="t">
-      <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
+      <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
       <div class="co">${esc(r.co)} · ${esc(r.loc)}</div>
       <div class="tags">${tags}</div>
     </div>
     <label class="applied" for="${id}">
       <input type="checkbox" id="${id}" ${isSent(r) ? "checked" : ""}> Sent
     </label>
-    <div class="why">${r.why}</div>`;
+    <div class="why">${rich(r.why)}</div>`;
   c.querySelector("input").addEventListener("change", e => {
     setSent(r, e.target.checked);
     render();

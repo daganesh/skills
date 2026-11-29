@@ -8,7 +8,7 @@ plugins/<family>/                 develop, test, usage
   skills/<skill>/                 one folder per skill (below)
 effort-estimator/                 standalone script, in no plugin
 components/<name>/                ready-made code to copy, in no plugin
-kits/<name>/                      third-party kits kept as received, with a README
+kits/<name>/                      third-party kits: original kept, code extracted to plain files, README
 ```
 Skills are auto-discovered from `skills/`; installed, they are invoked as `/<family>:<skill>`.
 

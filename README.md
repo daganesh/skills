@@ -44,11 +44,11 @@ Ready-made code to copy into your own app, or to point an agent at. Unlike the s
 
 ## Kits
 
-Third-party setup kits, kept as received under `kits/`. They are not plugins and not covered by this repo's license.
+Third-party setup kits under `kits/`, each kept as received, with any code pulled out into plain files. They are not plugins and not covered by this repo's license.
 
 | Kit | What it is |
 |---|---|
-| [`job-hunt`](kits/job-hunt/README.md) | A PDF that has Claude Code set up a weekly scan of Israeli companies' job boards, ranked against your CV. The README lists known issues. |
+| [`job-hunt`](kits/job-hunt/README.md) | A weekly scan of Israeli companies' job boards, ranked against your CV. Kept as the original PDF, plus its skill files as plain files with bugs fixed (`kits/job-hunt/skill/`). |
 
 ## License
 

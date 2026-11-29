@@ -25,22 +25,29 @@ DEFAULT_FILTERS = {
     "location": (
         r"israel|tel[ -]?aviv|ramat gan|herzliya|haifa|petah|petach|givatayim|jerusalem"
         r"|netanya|ra'?anana|rehovot|hod hasharon|kfar saba|yokneam|be'?er sheva"
-        r"|, il\b|\bIL\b"
+        r"|caesarea|modi'?in|rosh ha'?ayin|or yehuda|airport city|ness ziona"
+        r"|ישראל"  # Hebrew "Israel"
+        # No bare "IL": case-insensitive, it also matches US roles in Illinois ("Chicago, IL").
+        # Comeet's country code IL is turned into "Israel" in fetch_comeet instead.
     ),
     "title_include": (
         r"back[- ]?end|full[- ]?stack|software engineer|software developer|server"
         r"|platform engineer|node"
     ),
+    # Whole words only, so "intern" doesn't drop "Internal Tools" and "ios" doesn't drop "Scenarios".
     "title_exclude": (
-        r"junior|student|intern|manager|director|head of|vp |qa|quality|data scien|devops"
-        r"|sre|front[- ]?end|mobile|ios|android|embedded|firmware|c\+\+|security research"
-        r"|analyst|designer|sales|solutions|support|machine learning|ml engineer"
-        r"|algorithm|hardware|verification|architect"
+        r"\b(?:junior|student|intern(?:ship)?s?|managers?|director|head of|vp|qa|quality"
+        r"|data scien\w*|devops|sre|front[- ]?end|mobile|ios|android|embedded|firmware"
+        r"|security research|analysts?|designers?|sales|solutions|support|machine learning"
+        r"|ml engineer|algorithms?|hardware|verification|architect\w*)\b|c\+\+"
     ),
     "stack_required": r"node\.?js|\bnode\b|typescript|nest\.?js",
+    # Whole words: "java" not inside "JavaScript"; Go only as "golang" or capitalised "Go"
+    # (not "Django", "algo", "years ago", "go-to-market" or "go-live").
     "stack_tags": (
-        r"node\.?js|nest\.?js|typescript|kafka|temporal|mongodb|postgres(?:ql)?|redis|aws"
-        r"|java|python|go(?:lang)?\b|elasticsearch|llm|ai agents?"
+        r"\b(?:node\.?js|nest\.?js|typescript|kafka|temporal|mongodb|postgres(?:ql)?|redis|aws"
+        r"|java|python|elasticsearch|llm|ai agents?)\b"
+        r"|\bgolang\b|(?-i:\bGo\b)(?![- ](?:to|live)\b)"
     ),
 }
 
@@ -132,6 +139,8 @@ def fetch_comeet(kind, a, uid, name):
     out = []
     for j in data:
         place = j.get("location") or {}
+        if str(place.get("country") or "").upper() == "IL":
+            place = {**place, "country": "Israel"}
         loc = " ".join(str(place.get(k) or "") for k in ("name", "city", "country"))
         loc += " " + str(j.get("workplace_type") or "")
         url = j.get("url_comeet_hosted_page") or j.get("url_active_page") or ""
@@ -157,9 +166,11 @@ def fetch(board):
 def work_model(text, loc):
     """H hybrid, R remote, O on-site, '' not stated."""
     both = loc + " " + text
-    if re.search("hybrid|\u05d4\u05d9\u05d1\u05e8\u05d9\u05d3\u05d9", both, re.I):  # + Hebrew
+    if re.search("hybrid|\u05d4\u05d9\u05d1\u05e8\u05d9\u05d3", both, re.I):  # + Hebrew, noun and adjective
         return "H"
-    if re.search(r"\bremote\b", loc, re.I):
+    if re.search(r"\bremote\b", loc, re.I) or re.search(
+            r"\b(?:fully|100%|completely)\s+remote\b|\bremote[- ](?:first|only|position|role|job)\b",
+            text, re.I):
         return "R"
     if re.search(r"on-?site|in[- ]office|office[- ]based", both, re.I):
         return "O"
@@ -233,8 +244,20 @@ def selftest():
     assert board_from("https://example.com/careers", "X") is None
     assert work_model("We work hybrid", "Tel Aviv") == "H"
     assert work_model("", "Tel Aviv OnSite") == "O"
-    for v in DEFAULT_FILTERS.values():
-        re.compile(v)
+    assert work_model("This is a fully remote role", "Israel") == "R"
+    assert work_model("מודל היבריד", "Haifa") == "H"
+    rx = {k: re.compile(v, re.I) for k, v in DEFAULT_FILTERS.items()}
+    assert rx["location"].search("Tel Aviv-Yafo, Israel")
+    assert not rx["location"].search("Chicago, IL")
+    excl = rx["title_exclude"]
+    for t in ("Backend Engineer, Internal Tools", "Backend Engineer - International Payments",
+              "Backend Engineer, Platform Scenarios", "Senior Backend Engineer"):
+        assert not excl.search(t), t
+    for t in ("Backend Intern", "iOS Engineer", "Engineering Manager", "C++ Developer", "QA Lead"):
+        assert excl.search(t), t
+    tags = lambda s: sorted({w.lower() for w in rx["stack_tags"].findall(s)})
+    assert tags("JavaScript, Django, algo team, founded 5 years ago, go-to-market") == []
+    assert tags("Java, Go and golang services on AWS") == ["aws", "go", "golang", "java"]
     print("scan.py self-test OK")
 
 

@@ -15,7 +15,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def key(url):
     """Stable id for a job URL: the numeric, Comeet or UUID id near its end."""
-    ids = re.findall(r"(\d{6,}|[0-9A-F]{2}\.[0-9A-F]{3}$|[0-9a-f-]{36})", url.rstrip("/"))
+    # UUID first: otherwise a run of digits inside a Lever or Ashby UUID is taken as the id.
+    ids = re.findall(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                     r"|[0-9A-F]{2}\.[0-9A-F]{3}$|\d{6,})", url.rstrip("/"))
     return ids[-1] if ids else url
 
 
@@ -28,11 +30,13 @@ def load(path, default=None):
 
 def main(workdir, date=None):
     runs = os.path.join(workdir, "runs")
-    dates = sorted(d for d in os.listdir(runs)
+    dates = sorted(d for d in (os.listdir(runs) if os.path.isdir(runs) else [])
                    if os.path.exists(os.path.join(runs, d, "picks.json")))
+    if not date and not dates:
+        sys.exit(f"No runs/<date>/picks.json under {workdir}: scan and write picks first.")
     date = date or dates[-1]
     run = os.path.join(runs, date)
-    profile = load(os.path.join(workdir, "profile.json"))
+    profile = load(os.path.join(workdir, "profile.json"), {})
     picks = load(os.path.join(run, "picks.json"))
     all_keys = {key(u) for u in load(os.path.join(run, "all_urls.json"), [])}
     failed = [name for name, _ in load(os.path.join(run, "failed.json"), [])]
@@ -42,6 +46,7 @@ def main(workdir, date=None):
     prev_date, gone = None, []
     for p in picks["picks"]:
         p["st"] = "new"
+        p["id"] = key(p["url"])  # the page stores Sent ticks under this, as the diff matches by it
     if earlier:
         prev_date = earlier[-1]
         prev = load(os.path.join(runs, prev_date, "picks.json"))["picks"]
@@ -58,7 +63,7 @@ def main(workdir, date=None):
             gone.append(dict(co=p["co"], title=p["title"], note=note))
 
     data = dict(
-        name=profile["name"], headline=profile.get("headline", ""),
+        name=profile.get("name", ""), headline=profile.get("headline", ""),
         wants=profile.get("wants", []), tracks=profile.get("tracks", {}),
         links=profile.get("search_links", []), date=date, prevDate=prev_date,
         summary=picks.get("summary", []), picks=picks["picks"], gone=gone, failed=failed,
@@ -76,6 +81,8 @@ def main(workdir, date=None):
 def selftest():
     assert key("https://www.comeet.com/jobs/port/59.004/senior-backend/7C.767") == "7C.767"
     assert key("https://job-boards.greenhouse.io/via/jobs/7992214002") == "7992214002"
+    u = "11111111-2222-3333-4444-555555555555"
+    assert key(f"https://jobs.lever.co/acme/{u}?lever-source=x") == u
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as fh:
         assert "/*__DATA__*/" in fh.read(), "page.html is missing the data marker"
     print("render.py self-test OK")
