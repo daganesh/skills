@@ -17,6 +17,9 @@ Ready-made code to copy into another app, under `components/<name>/` with its ow
 |---|---|
 | feedback | [../components/feedback/README.md](../components/feedback/README.md) |
 
+## Kits
+Third-party files kept as received under `kits/<name>/`, each with a README (not part of any plugin, no version bump, not MIT): [job-hunt](../kits/job-hunt/README.md) (a PDF that sets up a job-scan skill).
+
 Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 
 ## Skill folders

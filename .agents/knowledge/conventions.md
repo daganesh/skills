@@ -7,6 +7,8 @@ plugins/<family>/                 develop, test, usage
   .claude-plugin/plugin.json      name, version, description
   skills/<skill>/                 one folder per skill (below)
 effort-estimator/                 standalone script, in no plugin
+components/<name>/                ready-made code to copy, in no plugin
+kits/<name>/                      third-party kits kept as received, with a README
 ```
 Skills are auto-discovered from `skills/`; installed, they are invoked as `/<family>:<skill>`.
 

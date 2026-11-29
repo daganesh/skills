@@ -42,6 +42,14 @@ Ready-made code to copy into your own app, or to point an agent at. Unlike the s
 |---|---|
 | [`feedback`](components/feedback/README.md) | In-app feedback for a React and Node app: bug, requirement and other reports with a screenshot and pasted or picked images, filed as GitHub issues by the server (users need no account), with a swappable delivery interface. Copy the folders and follow its README. It is ready-made code; the `create-feedback-form` skill is the recipe for building a form that fits another stack. |
 
+## Kits
+
+Third-party setup kits, kept as received under `kits/`. They are not plugins and not covered by this repo's license.
+
+| Kit | What it is |
+|---|---|
+| [`job-hunt`](kits/job-hunt/README.md) | A PDF that has Claude Code set up a weekly scan of Israeli companies' job boards, ranked against your CV. The README lists known issues. |
+
 ## License
 
 [MIT](LICENSE), for the skills, scripts and components in this repository. Third-party packages a component depends on keep their own licenses.
