@@ -1,0 +1,62 @@
+/* Example values for the help centre's tokens. Map them to your own design tokens instead. */
+:root {
+  color-scheme: light dark;
+
+  --help-bg: #ffffff;
+  --help-surface: #f5f6f8;
+  --help-text: #16181d;
+  --help-muted: #525866;
+  --help-border: #d9dce3;
+  --help-border-strong: #737a8a;
+  --help-primary: #1d4ed8;
+  --help-on-primary: #ffffff;
+  --help-danger: #b3261e;
+  --help-focus: #1d4ed8;
+  --help-radius: 12px;
+  --help-radius-sm: 6px;
+  --help-font: system-ui, sans-serif;
+  --help-font-mono: ui-monospace, Menlo, monospace;
+  --help-font-size-sm: 0.875rem;
+  --help-font-size-md: 1rem;
+  --help-space: 4px;
+  --help-tap: 44px;
+  /* How far from the top the side columns stick: the height of your own fixed header, or a small gap. */
+  --help-sticky-top: 8px;
+  --help-tree-width: 16rem;
+  --help-aside-width: 24rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --help-bg: #0f1115;
+    --help-surface: #191c23;
+    --help-text: #e8eaf0;
+    --help-muted: #a3aabb;
+    --help-border: #2c313d;
+    --help-border-strong: #707889;
+    --help-primary: #8ab0ff;
+    --help-on-primary: #0f1115;
+    --help-danger: #ff9a92;
+    --help-focus: #8ab0ff;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: var(--help-bg);
+  color: var(--help-text);
+  font-family: var(--help-font);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+a {
+  color: var(--help-primary);
+}

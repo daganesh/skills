@@ -16,6 +16,7 @@ Ready-made code to copy into another app, under `components/<name>/` with its ow
 | Component | Entry point |
 |---|---|
 | feedback | [../components/feedback/README.md](../components/feedback/README.md) |
+| help-page | [../components/help-page/README.md](../components/help-page/README.md) |
 
 Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 
