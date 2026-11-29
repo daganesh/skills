@@ -11,7 +11,13 @@ This repo is a Claude Code plugin marketplace of skills (markdown instructions, 
 | [versioning](knowledge/versioning.md) | changing anything under `plugins/` (bump that plugin's `version`) |
 
 ## Components
-No code components. The only scripts are [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
+Ready-made code to copy into another app, under `components/<name>/` with its own README, tests and LICENSE (not part of any plugin, so no version bump):
+
+| Component | Entry point |
+|---|---|
+| feedback | [../components/feedback/README.md](../components/feedback/README.md) |
+
+Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 
 ## Skill folders
 Under `plugins/<family>/skills/` (families: develop, test, usage; manifests in [conventions](knowledge/conventions.md)). Each has a short `README.md` (purpose, when to use, links) and a `SKILL.md` (full instructions). Index: [../README.md](../README.md).

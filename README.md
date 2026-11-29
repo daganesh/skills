@@ -34,6 +34,18 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 
 How skills hand off to each other: [skill-map](.agents/knowledge/skill-map.md).
 
+## Components
+
+Ready-made code to copy into your own app, or to point an agent at. Unlike the skills, these are not installed as plugins: copy the folder and follow its README.
+
+| Component | What it is |
+|---|---|
+| [`feedback`](components/feedback/README.md) | In-app feedback for a React and Node app: bug, requirement and other reports with a screenshot and pasted or picked images, filed as GitHub issues by the server (users need no account), with a swappable delivery interface. Copy the folders and follow its README. It is ready-made code; the `create-feedback-form` skill is the recipe for building a form that fits another stack. |
+
+## License
+
+[MIT](LICENSE), for the skills, scripts and components in this repository. Third-party packages a component depends on keep their own licenses.
+
 ## Installing
 
 The repo is a Claude Code plugin marketplace (`daganesh-skills`) with three plugins:
