@@ -41,6 +41,7 @@ Ready-made code to copy into your own app, or to point an agent at. Unlike the s
 | Component | What it is |
 |---|---|
 | [`feedback`](components/feedback/README.md) | In-app feedback for a React and Node app: bug, requirement and other reports with a screenshot and pasted or picked images, filed as GitHub issues by the server (users need no account), with a swappable delivery interface. Copy the folders and follow its README. It is ready-made code; the `create-feedback-form` skill is the recipe for building a form that fits another stack. |
+| [`help-page`](components/help-page/README.md) | A React help centre: navigation tree, Markdown guides, and an API reference generated from your OpenAPI document, with example requests and an optional read-only live explorer. Three columns on wide screens, one on a phone; works under a strict Content Security Policy; needs only React. |
 
 ## License
 
