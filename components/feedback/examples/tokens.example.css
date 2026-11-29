@@ -1,0 +1,31 @@
+/* Every token `feedback.css` uses. Replace the values with your design tokens, e.g. --feedback-bg: var(--your-bg); */
+:root {
+  color-scheme: light dark;
+  --feedback-bg: Canvas;
+  --feedback-surface: Canvas;
+  --feedback-text: CanvasText;
+  --feedback-muted: GrayText;
+  --feedback-border: GrayText;
+  --feedback-border-strong: GrayText;
+  --feedback-primary: #1d4ed8;
+  --feedback-on-primary: #ffffff;
+  --feedback-danger: #b91c1c;
+  --feedback-warning: #92400e;
+  --feedback-focus: #2563eb;
+  --feedback-backdrop: #00000099;
+  --feedback-shadow: 0 8px 24px #00000040;
+  --feedback-radius: 12px;
+  --feedback-radius-sm: 8px;
+  --feedback-font: system-ui, sans-serif;
+  --feedback-tap: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --feedback-primary: #93c5fd;
+    --feedback-on-primary: #0b1220;
+    --feedback-danger: #fca5a5;
+    --feedback-warning: #fcd34d;
+    --feedback-focus: #93c5fd;
+  }
+}
