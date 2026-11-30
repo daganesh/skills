@@ -1,0 +1,33 @@
+{
+  "name": "Your Name",
+  "cv": "cv.pdf",
+  "headline": "One line from the CV: who you are and what you do best.",
+  "wants": [
+    "Senior backend roles, Node.js / TypeScript",
+    "Hybrid. A very small startup is less of a fit right now",
+    "Tel Aviv area"
+  ],
+  "tracks": {
+    "Node": "Node / NestJS",
+    "AI": "AI products",
+    "Plat": "Platform & infra",
+    "FS": "Full stack"
+  },
+  "filters": {
+    "stack_required": "node\\.?js|\\bnode\\b|typescript|nest\\.?js"
+  },
+  "extra_boards": {
+    "Lemonade": "https://jobs.ashbyhq.com/lemonade",
+    "Similarweb": "https://job-boards.greenhouse.io/similarweb"
+  },
+  "search_links": [
+    [
+      "LinkedIn: senior backend Node.js, Israel, hybrid, past week",
+      "https://www.linkedin.com/jobs/search/?keywords=senior%20backend%20node.js&location=Israel&f_TPR=r604800&f_WT=3"
+    ],
+    [
+      "Who is hiring in Israel (Shahar Polak's directory)",
+      "https://www.shaharpolak.com/who-is-hiring"
+    ]
+  ]
+}
