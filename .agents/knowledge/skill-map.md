@@ -3,7 +3,7 @@
 | Skill | Group | One line |
 |---|---|---|
 | [project-design](../../plugins/develop/skills/project-design/README.md) | build | PRD → design, decision log, task plan |
-| [delivery-pipeline](../../plugins/develop/skills/delivery-pipeline/README.md) | build | designer / test-builder / implementer / reviewer agents work a task backlog |
+| [delivery-pipeline](../../plugins/develop/skills/delivery-pipeline/README.md) | build | designer / test-builder / implementer / reviewer agents work a task backlog (one branch per task, strict file ownership) |
 | [create-feedback-form](../../plugins/develop/skills/create-feedback-form/README.md) | build | in-app feedback form recipe |
 | [create-help-centre](../../plugins/develop/skills/create-help-centre/README.md) | build | help centre and agent-readable docs written from the code |
 | [create-knowledge-base](../../plugins/develop/skills/create-knowledge-base/README.md) | repo setup | `.agents/` knowledge base for a repo |
