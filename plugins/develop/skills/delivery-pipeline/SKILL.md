@@ -35,14 +35,15 @@ task* — never two test-builders, two implementers or two reviewers on the same
 
 **Test-builder and implementer run in parallel** off the same design, on the same branch, each in
 its own worktree. They share no code and don't wait for each other; they only *meet at the
-reviewer*, who merges `origin/main` into the branch first, sees the entire picture (tests and
-code together), runs the tests against the implementation, and decides — by root cause — which
-owner has to fix what. The reviewer does not fix failures itself.
+reviewer*, who first consolidates their two sets of commits into one coherent branch (resolving any
+conflict in code, docs or concepts between the tests and the implementation, though there should be
+none), sees the entire picture (tests and code together), runs the tests against the implementation,
+and decides — by root cause — which owner has to fix what. The reviewer does not fix failures itself.
 
 ```
             ┌─► test-builder (test files only) ─┐
 designer ───┤                                    ├─► <branch> ─► reviewer ─► PR ─► merge
- (design +  └─► implementer (non-test only)    ─┘    (merge main first, see everything, check
+ (design +  └─► implementer (non-test only)    ─┘    (consolidate first, see everything, check
   test plan)                                          ownership, route fixes to the owner)
 ```
 
@@ -181,8 +182,8 @@ several designer instances at once.
    brings them in. That independence is the point — it is what makes a passing run meaningful.
    Designers keep working on later tasks meanwhile.
 3. **Review where they meet.** When *both* builders have reported done on `<branch>`, launch (or
-   notify) a **reviewer** for it. The reviewer merges `origin/main` into the branch first, then
-   sees the whole picture: it opens the PR, runs the tests, checks the standards and the
+   notify) a **reviewer** for it. The reviewer first consolidates the two builders' commits into one
+   coherent branch (step 1 of its template), then sees the whole picture: it opens the PR, runs the tests, checks the standards and the
    per-commit file ownership, and merges. It routes every fix back to the owner (see its
    template); it edits no code and no test itself.
 4. **Relay between agents as they stop.** Each agent is a single long *turn*, not a daemon — it
@@ -440,8 +441,8 @@ except where a step below says to stop and report. Do not implement new tasks.
 
 You do NOT fix failures yourself: you write no production code and no tests. You find the root
 cause, then send the fix to the role that owns the file (step 4) and review its commit. The only
-commit you make is the merge of origin/main (and, if the repo keeps them, errata in the design
-file). Test files are <test-file path rule from the inventory>; everything else is non-test.
+commits you make are the consolidation of the two builders' work (conflict resolution only)
+and, if the repo keeps them, errata in the design file. Test files are <test-file path rule from the inventory>; everything else is non-test.
 
 Within a single ongoing turn, loop: find tasks whose builders are both done and that have no
 PR yet (or open PRs awaiting review), oldest first, and handle each (steps below). If none, wait
@@ -452,10 +453,22 @@ source fully merged). Only one reviewer instance per task/PR — skip any PR ass
 (<list off-limits PRs>).
 
 For each task:
-1. **Merge main first.** Check out `<branch>`, merge the latest origin/main into it (resolve any
-   conflict on its merits; the builders' files are disjoint) and open the PR (title <PR title
-   convention>, summary + requirement → code → test map from the two hand-offs). Re-sync with
-   origin/main if it moved.
+1. **Consolidate first.** Check out `<branch>` and make sure it holds the final work of *both*
+   builders (pull anything either has not pushed yet), then consolidate it into one coherent
+   whole. There should be no conflict, because the builders own disjoint files, but check for
+   three kinds and resolve each on its merits:
+   - **Textual**: a merge conflict, typically in a file both touched (the design file, a shared
+     registry, docs). Resolve it keeping each owner's version of what that owner owns (tests from
+     the test-builder, non-test files from the implementer); a genuinely shared file takes the
+     union. A conflict resolution is the only edit you make to their files.
+   - **Docs**: a doc, comment or design note that describes something other than what the tests
+     or the code now do.
+   - **Concepts**: the tests and the implementation assume different things (a name, a signature,
+     a status, an error, a unit). Do not paper over it: find the root cause and route it as in
+     step 4 (implementer, test-builder or designer), never by editing the other side yourself.
+   Then open the PR (title <PR title convention>, summary + requirement → code → test map from the
+   two hand-offs). This is not a merge of main: re-sync with origin/main at the checkpoint in
+   step 9, and sooner only if it moved under the task.
 2. **Check file ownership, commit by commit.** For each commit on the branch since origin/main
    (`git rev-list --reverse origin/main..HEAD`, then `git show --name-only --format='%h %s' <sha>`):
    a `test(<ID>)` commit may touch test files only; a `feat`/`fix` commit may touch no test file;
