@@ -10,7 +10,7 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 | Skill | What it does |
 |---|---|
 | [`project-design`](plugins/develop/skills/project-design/README.md) | PRD → design doc, decision log and task-table plan, via a one-decision-at-a-time interview. |
-| [`delivery-pipeline`](plugins/develop/skills/delivery-pipeline/README.md) | Works a task backlog with designer, test-builder, implementer and reviewer agents (tests and code built in parallel), one PR per task. |
+| [`delivery-pipeline`](plugins/develop/skills/delivery-pipeline/README.md) | Works a task backlog with designer, test-builder, implementer and reviewer agents (tests and code built in parallel on one branch, each role owning its own files), one PR per task. |
 | [`create-feedback-form`](plugins/develop/skills/create-feedback-form/README.md) | Adds an in-app feedback / bug-report form with storage and delivery. |
 | [`create-help-centre`](plugins/develop/skills/create-help-centre/README.md) | Writes an app's help centre and API docs from its code, readable by people and agents. |
 

@@ -1,6 +1,6 @@
 {
   "name": "develop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Design and delivery: PRD to design and task plan, agent delivery pipeline, in-app feedback form, help centre, .agents/ knowledge base.",
   "author": { "name": "daganesh" },
   "homepage": "https://github.com/daganesh/skills",
