@@ -51,6 +51,7 @@ Third-party setup kits under `kits/`, each kept as received, with any code pulle
 | Kit | What it is |
 |---|---|
 | [`job-hunt`](kits/job-hunt/README.md) | A weekly scan of Israeli companies' job boards, ranked against your CV. Kept as the original PDF, plus its skill files as plain files with bugs fixed (`kits/job-hunt/skill/`). |
+| [`startup-due-diligence`](kits/startup-due-diligence/README.md) | A scored company scorecard across six dimensions, tailored to the roles you choose, with a source-approval step before scoring (`kits/startup-due-diligence/skill/`). |
 
 ## License
 
