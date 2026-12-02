@@ -19,7 +19,7 @@ Ready-made code to copy into another app, under `components/<name>/` with its ow
 | help-page | [../components/help-page/README.md](../components/help-page/README.md) |
 
 ## Kits
-Third-party kits under `kits/<name>/`, each with a README (not part of any plugin, no version bump, not MIT): [job-hunt](../kits/job-hunt/README.md). The original PDF is kept; `skill/` holds its five skill files as plain files with fixes (self-tests: `python3 scan.py --selftest`, `python3 render.py --selftest`).
+Kits under `kits/<name>/`, each with a README (not part of any plugin, no version bump, not MIT): [job-hunt](../kits/job-hunt/README.md) (third-party), [startup-due-diligence](../kits/startup-due-diligence/README.md). The original PDF is kept; `skill/` holds its five skill files as plain files with fixes (self-tests: `python3 scan.py --selftest`, `python3 render.py --selftest`).
 
 Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 
