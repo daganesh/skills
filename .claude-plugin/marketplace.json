@@ -1,6 +1,6 @@
 {
   "name": "daganesh-skills",
-  "description": "Claude Code skills for designing, delivering and testing software, and for tracking usage.",
+  "description": "Claude Code skills for designing, delivering and testing software, running data-science experiments, and tracking usage.",
   "owner": { "name": "daganesh", "url": "https://github.com/daganesh" },
   "plugins": [
     {
@@ -20,6 +20,12 @@
       "source": "./plugins/usage",
       "description": "usage-report",
       "category": "productivity"
+    },
+    {
+      "name": "data-science",
+      "source": "./plugins/data-science",
+      "description": "data-science, new-experiment, eda, run-experiments, review-experiments",
+      "category": "data-science"
     }
   ]
 }

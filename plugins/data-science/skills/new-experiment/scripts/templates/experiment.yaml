@@ -1,0 +1,71 @@
+# Experiment config. Every answer from the interview lives here.
+# The sections task_type, data, split, evaluation and forecasting are LOCKED by `lock` (judge.lock):
+# changing them afterwards makes `run` refuse until the user agrees to re-split and re-lock.
+name: {{name}}
+description: ""            # one line: what is predicted, for whom
+goal: ""                   # the business goal and how the model will be used
+seed: 42
+
+task_type: binary          # binary | multiclass | regression | forecasting
+
+source:
+  type: local              # local | url | openml | uci | huggingface | kaggle
+  path: ""                 # local: file or folder to copy into data/raw/
+  # url: https://...       # url: downloaded (zip files are extracted)
+  # id: 1590               # openml / uci id, or huggingface "owner/name"
+  # config: null           # huggingface config name
+  # split: train           # huggingface split
+  # competition: titanic   # kaggle competition   (or)  dataset: owner/name
+  # file: train.csv        # which file in data/raw/ to read when there are several
+
+data:
+  target: null             # target column
+  positive_class: null     # binary: the class that counts as positive (default: the last label in sorted order)
+  id_columns: []           # identifiers: never used as features
+  drop_columns: []         # leakage suspects and other columns to exclude
+  group_column: null       # unit of observation when rows repeat (customer, patient, ...): group split
+  time_column: null        # needed for time split and forecasting
+
+split:
+  strategy: kfold          # holdout | kfold | group | time   (forecasting needs time)
+  test_size: 0.2           # held-out test share (rows; groups for group; time points for time)
+  val_size: 0.2            # holdout (and group with validation: holdout): validation share
+  k: 5                     # folds on the dev rows (kfold, group)
+  repeats: 1               # kfold: repeated k-fold
+  validation: cv           # group: cv (GroupKFold) | holdout
+  window: expanding        # time: expanding | rolling validation windows
+  n_windows: 5             # time: number of validation windows (forecasting: each is `horizon` long)
+  window_size: null        # time, rolling: training length in time points
+  gap: 0                   # time: time points left out between training and validation/test
+
+evaluation:
+  primary_metric: roc_auc  # drives keep/revert. binary: roc_auc pr_auc log_loss brier ks gini accuracy
+                           # balanced_accuracy precision recall f1 mcc | multiclass: accuracy balanced_accuracy
+                           # f1_macro f1_weighted log_loss roc_auc_ovr mcc | regression: rmse mae r2 mape medae
+                           # forecasting: mae rmse mape smape mase
+  min_delta: null          # improvement needed to suggest keep; null = 1 std of the new run's fold scores
+  custom_metrics: []       # - {name: cost, function: expected_cost, higher_is_better: false, needs_proba: true}
+
+forecasting:               # only for task_type: forecasting
+  horizon: 12              # periods forecast; also the length of the test block and of each validation window
+  season_length: 12        # e.g. 12 monthly, 7 daily, 24 hourly
+  lags: null               # lag features for lag models; null = 1, 2, 3 and season_length
+
+models:
+  families: [linear, trees, boosting]   # + timeseries (forecasting), tabular_dl (opt-in)
+  class_weight: null       # balanced | null (class imbalance handling for models that support it)
+
+budget:
+  max_runs: 60             # run records (baselines, ratchet, tune, feature reduction)
+  max_minutes: 240         # summed wall time of those runs
+
+fast:                      # --fast smoke tests
+  max_rows: 5000
+  max_features: 50
+  max_folds: 3
+  max_trials: 10
+
+feature_reduction:
+  tolerance: 0.005         # max loss of the primary metric accepted for a smaller feature set
+  corr_threshold: 0.85
+  min_importance_share: 0.005

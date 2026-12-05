@@ -9,7 +9,6 @@ This repo is a Claude Code plugin marketplace of skills (markdown instructions, 
 | [testing-skills](knowledge/testing-skills.md) | touching any of the 5 test-related skills (shared files, copies, file locations) |
 | [conventions](knowledge/conventions.md) | adding or editing a skill, README or link |
 | [versioning](knowledge/versioning.md) | changing anything under `plugins/` (bump that plugin's `version`) |
-| [data-science-plan](knowledge/data-science-plan.md) | working on the `data-science` plugin while it is being built (agreed design and decisions) |
 
 ## Components
 Ready-made code to copy into another app, under `components/<name>/` with its own README, tests and LICENSE (not part of any plugin, so no version bump):
@@ -25,7 +24,7 @@ Kits under `kits/<name>/`, each with a README (not part of any plugin, no versio
 Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 
 ## Skill folders
-Under `plugins/<family>/skills/` (families: develop, test, usage; manifests in [conventions](knowledge/conventions.md)). Each has a short `README.md` (purpose, when to use, links) and a `SKILL.md` (full instructions). Index: [../README.md](../README.md).
+Under `plugins/<family>/skills/` (families: develop, test, usage, data-science; manifests in [conventions](knowledge/conventions.md)). Each has a short `README.md` (purpose, when to use, links) and a `SKILL.md` (full instructions). Index: [../README.md](../README.md).
 
 ## Keeping knowledge up to date
 When you add, rename, split or remove a skill, or change what it reads or writes, update in the same change: its `README.md`, the root [README](../README.md) table, [skill-map](knowledge/skill-map.md), [testing-skills](knowledge/testing-skills.md) if it is test-related, and bump the `version` in that plugin's `plugin.json` (see [versioning](knowledge/versioning.md)).

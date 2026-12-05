@@ -3,7 +3,7 @@
 ## Layout
 ```
 .claude-plugin/marketplace.json   marketplace "daganesh-skills": lists the plugins
-plugins/<family>/                 develop, test, usage
+plugins/<family>/                 develop, test, usage, data-science
   .claude-plugin/plugin.json      name, version, description
   skills/<skill>/                 one folder per skill (below)
 effort-estimator/                 standalone script, in no plugin

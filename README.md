@@ -27,6 +27,17 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 | [`manual-tests`](plugins/test/skills/manual-tests/README.md) | Keeps and runs `.agents/manual-tests.md`, the list of human-checked behaviors. |
 | [`test-run-report`](plugins/test/skills/test-run-report/README.md) | Runs the suites and commits a comparable report per run. |
 
+**Data science** (one flow; the toolkit ships in `new-experiment`)
+| Skill | What it does |
+|---|---|
+| [`data-science`](plugins/data-science/skills/data-science/README.md) | Runs the whole experiment flow below, or resumes it, pausing at two checkpoints. |
+| [`new-experiment`](plugins/data-science/skills/new-experiment/README.md) | Sets up a uv workspace and the `dskit` toolkit, fetches and profiles the data, and interviews the user one decision at a time into `experiment.yaml`. |
+| [`eda`](plugins/data-science/skills/eda/README.md) | Profile, plots and written findings; the user confirms target, drops, split and metric; then the split is made and the judge locked. |
+| [`run-experiments`](plugins/data-science/skills/run-experiments/README.md) | Baselines, then the keep-or-revert loop on `pipeline.py` with tuning, feature reduction and thresholds, within a budget. |
+| [`review-experiments`](plugins/data-science/skills/review-experiments/README.md) | Results page, audit, the final run scored once on the test set, and triage of feedback from the page. |
+
+The locked judge and keep-or-revert loop follow [karpathy/autoresearch](https://github.com/karpathy/autoresearch); the guardrails follow [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills).
+
 **Cost**
 | Skill | What it does |
 |---|---|
@@ -59,13 +70,14 @@ Third-party setup kits under `kits/`, each kept as received, with any code pulle
 
 ## Installing
 
-The repo is a Claude Code plugin marketplace (`daganesh-skills`) with three plugins:
+The repo is a Claude Code plugin marketplace (`daganesh-skills`) with four plugins:
 
 | Plugin | Skills |
 |---|---|
 | `develop` | project-design, delivery-pipeline, create-feedback-form, create-help-centre, create-knowledge-base |
 | `test` | plan-tests-for-change, review-tests, manual-tests, test-run-report |
 | `usage` | usage-report |
+| `data-science` | data-science, new-experiment, eda, run-experiments, review-experiments |
 
 In Claude Code:
 
@@ -83,7 +95,7 @@ claude plugin install develop@daganesh-skills --scope user
 
 Plugin skills are namespaced: `/test:review-tests`, `/develop:project-design`. Claude also picks them up from their descriptions. Run `/plugin marketplace update daganesh-skills` to get new versions.
 
-**Without plugins:** copy a skill folder into `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project). Copy all four test skills together, because `manual-tests` and `test-run-report` read `review-tests/references/test-strategy.md`.
+**Without plugins:** copy a skill folder into `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project). Copy all four test skills together, because `manual-tests` and `test-run-report` read `review-tests/references/test-strategy.md`. Copy the five data-science skills together too, because `data-science` runs the other four.
 
 ```sh
 cp -r plugins/develop/skills/create-feedback-form ~/.claude/skills/
