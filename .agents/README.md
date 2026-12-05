@@ -9,6 +9,7 @@ This repo is a Claude Code plugin marketplace of skills (markdown instructions, 
 | [testing-skills](knowledge/testing-skills.md) | touching any of the 5 test-related skills (shared files, copies, file locations) |
 | [conventions](knowledge/conventions.md) | adding or editing a skill, README or link |
 | [versioning](knowledge/versioning.md) | changing anything under `plugins/` (bump that plugin's `version`) |
+| [data-science-plan](knowledge/data-science-plan.md) | working on the `data-science` plugin while it is being built (agreed design and decisions) |
 
 ## Components
 Ready-made code to copy into another app, under `components/<name>/` with its own README, tests and LICENSE (not part of any plugin, so no version bump):
