@@ -1,0 +1,9 @@
+# dskit workspace
+.venv/
+__pycache__/
+*.pyc
+catboost_info/
+experiments/*/data/
+experiments/*/runs/*/model.joblib
+experiments/*/runs/*/oof.csv.gz
+experiments/*/runs/*/test_predictions.csv.gz

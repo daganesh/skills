@@ -1,6 +1,6 @@
 # Versioning the plugins
 
-Each plugin carries its own semver `version` in `plugins/<family>/.claude-plugin/plugin.json` (`develop`, `test`, `usage`; all started at 0.1.0). Installed users only receive a change when that version changes, so an edit without a bump never reaches them.
+Each plugin carries its own semver `version` in `plugins/<family>/.claude-plugin/plugin.json` (`develop`, `test`, `usage`, `data-science`; all started at 0.1.0). Installed users only receive a change when that version changes, so an edit without a bump never reaches them.
 
 ## When to bump
 Bump in the same commit or PR as the change, only for the plugin(s) whose files changed:
