@@ -1,0 +1,415 @@
+/* The help centre's styles, written against its own `--help-*` tokens only; the host defines them. */
+.help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--help-space) * 6);
+  min-inline-size: 0;
+  font-family: var(--help-font);
+}
+
+.help h1,
+.help h2,
+.help h3,
+.help h4,
+.help p,
+.help ul,
+.help ol,
+.help blockquote,
+.help pre {
+  margin-block: 0;
+}
+
+.help h1:focus,
+.help h2:focus,
+.help h3:focus,
+.help h4:focus {
+  outline: none;
+}
+
+.help h2,
+.help h3,
+.help h4 {
+  scroll-margin-block-start: var(--help-sticky-top);
+}
+
+.help-tree,
+.help-main,
+.help-aside {
+  min-inline-size: 0;
+}
+
+.help-main,
+.help-aside,
+.help-main section,
+.help-aside section,
+.help-aside details {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--help-space) * 3);
+}
+
+/* A narrow screen: the tree is behind its button, and the examples follow the text. */
+.help-tree-body {
+  display: none;
+  margin-block-start: calc(var(--help-space) * 2);
+  padding: calc(var(--help-space) * 2);
+  background: var(--help-surface);
+  border: 1px solid var(--help-border);
+  border-radius: var(--help-radius);
+}
+
+.help-tree-body[data-open='true'] {
+  display: block;
+}
+
+.help-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-tree ul ul {
+  margin-inline-start: calc(var(--help-space) * 2);
+  padding-inline-start: calc(var(--help-space) * 2);
+  border-inline-start: 1px solid var(--help-border);
+}
+
+.help-tree-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--help-space);
+}
+
+.help-tree a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--help-tap);
+  padding-inline: calc(var(--help-space) * 2);
+  color: var(--help-text);
+  border-radius: var(--help-radius-sm);
+  text-decoration: none;
+}
+
+.help-tree a {
+  padding-block: var(--help-space);
+}
+
+.help-tree a:hover {
+  text-decoration: underline;
+}
+
+.help h2 > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--help-tap);
+}
+
+.help-tree a[aria-current='page'] {
+  background: var(--help-primary);
+  color: var(--help-on-primary);
+}
+
+.help-tree-branch {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--help-tap);
+  min-block-size: var(--help-tap);
+  padding: 0;
+  background: none;
+  color: var(--help-muted);
+  border: 0;
+  border-radius: var(--help-radius-sm);
+  cursor: pointer;
+}
+
+/* A chevron drawn with two borders: down when closed, up when open. */
+.help-tree-branch > span {
+  inline-size: calc(var(--help-space) * 2);
+  block-size: calc(var(--help-space) * 2);
+  border-block-end: 2px solid;
+  border-inline-end: 2px solid;
+  transform: rotate(45deg);
+}
+
+.help-tree-branch[aria-expanded='true'] > span {
+  transform: rotate(225deg);
+}
+
+.help-button {
+  align-self: flex-start;
+  min-block-size: var(--help-tap);
+  padding-inline: calc(var(--help-space) * 4);
+  background: var(--help-bg);
+  color: var(--help-primary);
+  border: 1px solid var(--help-border-strong);
+  border-radius: var(--help-radius-sm);
+  font: inherit;
+  cursor: pointer;
+}
+
+.help-button-primary {
+  background: var(--help-primary);
+  color: var(--help-on-primary);
+  border-color: var(--help-primary);
+}
+
+.help-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.help :focus-visible {
+  outline: 2px solid var(--help-focus);
+  outline-offset: 2px;
+}
+
+/* Wide content scrolls inside its own box, never the page. */
+.help-code,
+.help-table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.help-code {
+  padding: calc(var(--help-space) * 3);
+  background: var(--help-surface);
+  border: 1px solid var(--help-border);
+  border-radius: var(--help-radius-sm);
+  font-family: var(--help-font-mono);
+  font-size: var(--help-font-size-sm);
+  overflow-wrap: normal;
+  white-space: pre;
+}
+
+.help code {
+  font-family: var(--help-font-mono);
+  font-size: var(--help-font-size-sm);
+}
+
+.help-table {
+  flex: none;
+}
+
+.help-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--help-font-size-sm);
+  overflow-wrap: normal;
+}
+
+.help-table th,
+.help-table td {
+  min-inline-size: calc(var(--help-space) * 16);
+  padding: calc(var(--help-space) * 2);
+  border-block-end: 1px solid var(--help-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+/* Long type names and patterns wrap, so that a table fits its column where it can. */
+.help-table td:nth-child(2),
+.help-table td:last-child {
+  overflow-wrap: anywhere;
+}
+
+.help-table td:nth-child(2) {
+  min-inline-size: calc(var(--help-space) * 24);
+}
+
+.help-table td:last-child {
+  min-inline-size: calc(var(--help-space) * 40);
+}
+
+.help blockquote {
+  padding-inline-start: calc(var(--help-space) * 3);
+  border-inline-start: 3px solid var(--help-border-strong);
+}
+
+.help hr {
+  inline-size: 100%;
+  border: 0;
+  border-block-start: 1px solid var(--help-border);
+}
+
+.help-cards {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--help-space) * 2);
+  padding: 0;
+  list-style: none;
+}
+
+.help-cards .help-cards {
+  margin-block-start: calc(var(--help-space) * 2);
+  padding-inline-start: calc(var(--help-space) * 4);
+}
+
+.help-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--help-space);
+  min-block-size: var(--help-tap);
+  padding: calc(var(--help-space) * 3);
+  color: var(--help-text);
+  border: 1px solid var(--help-border);
+  border-radius: var(--help-radius);
+  text-decoration: none;
+}
+
+.help-card:hover {
+  border-color: var(--help-border-strong);
+}
+
+.help-card-title {
+  color: var(--help-primary);
+  font-weight: bold;
+}
+
+.help-request {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.help-method {
+  font-family: var(--help-font-mono);
+  font-size: var(--help-font-size-sm);
+  font-weight: bold;
+}
+
+.help-badge {
+  align-self: flex-start;
+  padding-inline: calc(var(--help-space) * 2);
+  color: var(--help-muted);
+  border: 1px solid var(--help-border-strong);
+  border-radius: var(--help-radius-sm);
+  font-size: var(--help-font-size-sm);
+}
+
+.help-badge[data-agent='read'],
+.help-badge[data-agent='write'] {
+  color: var(--help-text);
+  border-color: var(--help-primary);
+}
+
+.help-badge[data-agent='write'] {
+  border-style: double;
+  border-width: 3px;
+}
+
+.help-note {
+  color: var(--help-muted);
+  font-size: var(--help-font-size-sm);
+}
+
+.help-error {
+  color: var(--help-danger);
+}
+
+.help-block-link,
+.help summary {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-block-size: var(--help-tap);
+}
+
+.help summary {
+  display: list-item;
+  align-content: center;
+  cursor: pointer;
+}
+
+.help-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--help-space) * 2);
+  padding: calc(var(--help-space) * 3);
+  border: 1px solid var(--help-border-strong);
+  border-radius: var(--help-radius);
+}
+
+.help-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--help-space);
+}
+
+.help-field input {
+  inline-size: 100%;
+  min-block-size: var(--help-tap);
+  padding-inline: calc(var(--help-space) * 2);
+  background: var(--help-bg);
+  color: var(--help-text);
+  border: 1px solid var(--help-border-strong);
+  border-radius: var(--help-radius-sm);
+  font-family: var(--help-font-mono);
+  font-size: var(--help-font-size-md);
+}
+
+.help-explorer .help-code {
+  max-block-size: calc(var(--help-space) * 100);
+  overflow: auto;
+}
+
+/* Two columns: the tree beside the page; the examples still follow the text. */
+@media (min-width: 45rem) {
+  .help {
+    grid-template-columns: var(--help-tree-width) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .help-tree {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    inset-block-start: var(--help-sticky-top);
+    max-block-size: calc(100vh - var(--help-sticky-top) - var(--help-space) * 4);
+    max-block-size: calc(100dvh - var(--help-sticky-top) - var(--help-space) * 4);
+    overflow-y: auto;
+  }
+
+  .help-tree-toggle {
+    display: none;
+  }
+
+  .help-tree-body {
+    display: block;
+    margin-block-start: 0;
+  }
+
+  .help-main,
+  .help-aside {
+    grid-column: 2;
+  }
+}
+
+/* Three columns; the third only when there is something to put in it. */
+@media (min-width: 70rem) {
+  .help:has(> .help-aside) {
+    grid-template-columns: var(--help-tree-width) minmax(0, 1fr) var(--help-aside-width);
+  }
+
+  .help-tree {
+    grid-row: 1;
+  }
+
+  .help-aside {
+    grid-column: 3;
+    grid-row: 1;
+    position: sticky;
+    inset-block-start: var(--help-sticky-top);
+    max-block-size: calc(100vh - var(--help-sticky-top) - var(--help-space) * 4);
+    max-block-size: calc(100dvh - var(--help-sticky-top) - var(--help-space) * 4);
+    overflow-y: auto;
+  }
+
+  /* Its parts keep their height: the column scrolls. */
+  .help-aside > * {
+    flex: none;
+  }
+}

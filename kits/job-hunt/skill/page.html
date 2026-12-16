@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Hunt</title>
+<style>
+:root {
+  --bg: #F4F6F4; --panel: #FFFFFF; --ink: #1E1A24; --ink2: #5B5466; --ink3: #8D8699;
+  --line: #DCE4DE; --accent: #1F5E3A; --accentSoft: #E4F0E8;
+  --strong: #1F7A4D; --strongSoft: #E3F3EA; --good: #9A6A00; --goodSoft: #FBF1D9;
+  --stretch: #8A8F98; --stretchSoft: #EEF0F2; --new: #6B3FA0; --newSoft: #EFE7F8;
+  --warn: #A6431F; --warnSoft: #FBE9E2;
+  --display: Georgia, "Times New Roman", serif;
+  --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17141B; --panel: #211D27; --ink: #EEE9F2; --ink2: #B5ADBF; --ink3: #857D90;
+    --line: #342E3C; --accent: #7FCB9C; --accentSoft: #1E3328;
+    --strong: #5FD39A; --strongSoft: #1D3A2B; --good: #E9B949; --goodSoft: #3D3219;
+    --stretch: #A3A8B0; --stretchSoft: #2C2F34; --new: #C4A3F0; --newSoft: #2F2440;
+    --warn: #F09A78; --warnSoft: #3D241B; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
+  padding-inline: 16px }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 24px 64px }
+h1 { font: 600 clamp(26px, 5vw, 36px)/1.1 var(--display); margin: 0 }
+.lede { color: var(--ink2); margin: 8px 0 0; max-width: 65ch }
+.meta { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink3); margin-top: 10px }
+.update { background: var(--newSoft); border: 1px solid var(--line);
+  border-left: 4px solid var(--new); border-radius: 10px; padding: 12px 16px; margin: 18px 0 }
+.update h2 { margin: 0 0 6px; font-size: 18px }
+.update li { margin: 4px 0 }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px; margin: 20px 0 }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px }
+.stat b { display: block; font: 600 24px var(--display) }
+.stat span { color: var(--ink2); font-size: 13px }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 10px;
+  border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px;
+  align-items: center }
+.chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink2);
+  border-radius: 999px; padding: 5px 11px; font: 600 13px var(--body); cursor: pointer }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent);
+  color: var(--panel) }
+.chip:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px }
+.sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px }
+h2 { font: 600 20px var(--display); margin: 28px 0 4px }
+h2 small { font: 400 14px var(--body); color: var(--ink2); margin-left: 6px }
+.card { background: var(--panel); border: 1px solid var(--line);
+  border-left: 4px solid var(--stripe, var(--line)); border-radius: 10px;
+  padding: 12px 14px; margin: 10px 0; display: grid; grid-template-columns: 1fr auto;
+  gap: 4px 12px }
+.card.strong { --stripe: var(--strong) }
+.card.good { --stripe: var(--good) }
+.card.stretch { --stripe: var(--stretch) }
+.card.done { opacity: .55 }
+.t { min-width: 0 }
+.t a { color: var(--ink); font-weight: 700; font-size: 16px; text-decoration: none }
+.t a:hover { text-decoration: underline }
+.co { color: var(--ink2); font-size: 14px }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.tag { font: 500 11px var(--mono); padding: 2px 7px; border-radius: 5px;
+  background: var(--accentSoft); color: var(--accent) }
+.tag.fit-strong { background: var(--strongSoft); color: var(--strong) }
+.tag.fit-good { background: var(--goodSoft); color: var(--good) }
+.tag.fit-stretch { background: var(--stretchSoft); color: var(--stretch) }
+.tag.new { background: var(--newSoft); color: var(--new) }
+.tag.onsite { background: var(--warnSoft); color: var(--warn) }
+.tag.plain { background: transparent; color: var(--ink3) }
+.why { grid-column: 1 / -1; font-size: 14px; color: var(--ink2); margin-top: 4px }
+.why b { color: var(--ink) }
+.applied { display: flex; align-items: center; gap: 6px; font-size: 13px;
+  color: var(--ink2); white-space: nowrap; align-self: start }
+details.gone { background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 14px; margin-top: 28px }
+details.gone summary { cursor: pointer; font-weight: 700 }
+details.gone li { margin: 4px 0; color: var(--ink2) }
+.links { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 6px 14px }
+.links li { margin: 6px 0 }
+.links a { color: var(--accent); font-weight: 600 }
+ul { padding-left: 18px }
+.note { font-size: 13px; color: var(--ink3); margin-top: 28px; max-width: 70ch }
+.empty { color: var(--ink3); font-style: italic; margin: 8px 0 }
+@media (max-width: 520px) {
+  .card { grid-template-columns: 1fr }
+  .applied { justify-self: start }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="h1"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="meta" id="meta"></div>
+  <section class="update" id="upd" hidden>
+    <h2 id="updH"></h2>
+    <ul id="updList"></ul>
+  </section>
+  <div class="summary" id="summary"></div>
+  <div class="bar" role="toolbar" aria-label="Filter roles">
+    <button class="chip" data-track="all" aria-pressed="true">All</button>
+    <span class="sep" id="sep"></span>
+    <button class="chip" id="newOnly" aria-pressed="false">New only</button>
+    <button class="chip" id="hybridOnly" aria-pressed="false">Hybrid or remote</button>
+    <button class="chip" id="hideDone" aria-pressed="false">Hide sent</button>
+  </div>
+  <div id="list"></div>
+  <details class="gone" id="goneBox" hidden>
+    <summary>No longer listed (<span id="goneCount"></span>)</summary>
+    <p class="co">These were picked last time and are gone from the company's own board now.
+      If you already applied, a follow-up message is still worth it.</p>
+    <ul id="goneList"></ul>
+  </details>
+  <h2>Keep looking here</h2>
+  <ul class="links" id="links"></ul>
+  <p class="note" id="note"></p>
+</div>
+<script>
+const D = /*__DATA__*/;
+const FIT = { strong: "Strong fit", good: "Worth a try", stretch: "Stretch" };
+const WORK = { H: "Hybrid", R: "Remote", O: "On-site", "": "Work model not stated" };
+const ROLES = D.picks;
+const TRACKS = D.tracks;
+const ORDER = { H: 0, R: 0, "": 1, O: 2 };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g,
+  c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Text Claude wrote from job posts: escape everything, then let only <b> and </b> back in.
+const rich = s => esc(s).replace(/&lt;(\/?)b&gt;/g, "<$1b>");
+// Only http(s) links; anything else (javascript:, data:) becomes a dead link.
+const safeUrl = u => /^https?:\/\//i.test(String(u)) ? esc(u) : "#";
+// Ticks are stored by job ID (render.py's key()), the same thing the "what changed" diff
+// matches on, so a URL that changes format keeps its tick. "sent:<url>" is the older key.
+const key = r => "sent:" + (r.id || r.url);
+const oldKey = r => "sent:" + r.url;
+const isSent = r => {
+  try {
+    return localStorage.getItem(key(r)) === "1" || localStorage.getItem(oldKey(r)) === "1";
+  } catch (e) { return false; }
+};
+const setSent = (r, v) => {
+  try {
+    if (v) localStorage.setItem(key(r), "1");
+    else { localStorage.removeItem(key(r)); localStorage.removeItem(oldKey(r)); }
+  } catch (e) {}
+};
+let track = "all", hideDone = false, newOnly = false, hybridOnly = false;
+
+document.title = D.name ? D.name + "'s Job Hunt" : "Job Hunt";
+$("h1").textContent = (D.name ? D.name + ": r" : "R") + "oles worth a shot";
+let lede = esc(D.headline);
+if (D.wants.length) lede += " Looking for: " + D.wants.map(esc).join(" · ") + ".";
+$("lede").innerHTML = lede + " Tick a role when it's sent; the tick stays in this browser.";
+$("meta").textContent = "Scanned " + D.date
+  + (D.prevDate ? " · previous scan " + D.prevDate : "")
+  + " · read straight from each company's own job board";
+if (D.summary.length) {
+  $("upd").hidden = false;
+  $("updH").textContent = D.prevDate ? "What changed since " + D.prevDate : "What's in this scan";
+  $("updList").innerHTML = D.summary.map(s => "<li>" + rich(s) + "</li>").join("");
+}
+for (const [k, label] of Object.entries(TRACKS)) {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.dataset.track = k;
+  b.setAttribute("aria-pressed", "false");
+  b.textContent = label;
+  $("sep").before(b);
+}
+$("links").innerHTML = D.links.map(([t, u]) =>
+  `<li><a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
+const failedText = D.failed.length ? " (" + D.failed.join(", ") + ")" : "";
+$("note").textContent = `How this was built: ${D.boards} company job boards were read on `
+  + `${D.date} (${D.jobs} open roles). Kept: roles in the right location, with a matching `
+  + `title and stack. ${D.failed.length} boards could not be read${failedText}. `
+  + `"Strong" means stack and seniority match the CV. "Worth a try" means a real overlap `
+  + `with one gap. "Stretch" means a different main language, a lead title, an on-site `
+  + `role, or a possibly very small company.`;
+if (D.gone.length) {
+  $("goneBox").hidden = false;
+  $("goneCount").textContent = D.gone.length;
+  $("goneList").innerHTML = D.gone.map(g =>
+    `<li><b>${esc(g.co)}</b>, ${esc(g.title)}${g.note ? " · " + esc(g.note) : ""}</li>`
+  ).join("");
+}
+
+function shown(r, f) {
+  if (r.fit !== f) return false;
+  if (track !== "all" && !(r.tracks || []).includes(track)) return false;
+  if (hideDone && isSent(r)) return false;
+  if (newOnly && r.st !== "new") return false;
+  if (hybridOnly && r.work !== "H" && r.work !== "R") return false;
+  return true;
+}
+
+function card(r) {
+  const c = document.createElement("article");
+  c.className = `card ${r.fit}` + (isSent(r) ? " done" : "");
+  const id = "s" + ROLES.indexOf(r);
+  const w = r.work || "";
+  const workClass = w === "O" ? "onsite" : w === "" ? "plain" : "";
+  let tags = r.st === "new" ? '<span class="tag new">New</span>' : "";
+  tags += `<span class="tag fit-${r.fit}">${FIT[r.fit]}</span>`;
+  tags += `<span class="tag ${workClass}">${WORK[w]}</span>`;
+  tags += (r.tracks || []).map(t => `<span class="tag">${esc(TRACKS[t] || t)}</span>`).join("");
+  if (r.date) tags += `<span class="tag plain">${esc(r.date)}</span>`;
+  c.innerHTML = `<div class="t">
+      <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
+      <div class="co">${esc(r.co)} · ${esc(r.loc)}</div>
+      <div class="tags">${tags}</div>
+    </div>
+    <label class="applied" for="${id}">
+      <input type="checkbox" id="${id}" ${isSent(r) ? "checked" : ""}> Sent
+    </label>
+    <div class="why">${rich(r.why)}</div>`;
+  c.querySelector("input").addEventListener("change", e => {
+    setSent(r, e.target.checked);
+    render();
+  });
+  return c;
+}
+
+function render() {
+  const list = $("list");
+  list.innerHTML = "";
+  for (const f of ["strong", "good", "stretch"]) {
+    const rows = ROLES.filter(r => shown(r, f)).sort((a, b) =>
+      ORDER[a.work || ""] - ORDER[b.work || ""]
+      || (a.st === "new" ? -1 : 0) - (b.st === "new" ? -1 : 0));
+    const h = document.createElement("h2");
+    h.innerHTML = FIT[f] + `<small>${rows.length} role${rows.length === 1 ? "" : "s"}</small>`;
+    list.append(h);
+    if (!rows.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Nothing here for this filter.";
+      list.append(p);
+    }
+    for (const r of rows) list.append(card(r));
+  }
+  const stats = [[ROLES.length, "open roles"]];
+  if (D.prevDate) {
+    stats.push([ROLES.filter(r => r.st === "new").length, "new since " + D.prevDate]);
+  }
+  stats.push([ROLES.filter(r => r.fit === "strong").length, "strong fits, apply first"]);
+  stats.push([ROLES.filter(r => r.work === "H" || r.work === "R").length, "hybrid or remote"]);
+  stats.push([ROLES.filter(isSent).length, "sent so far"]);
+  $("summary").innerHTML = stats.map(([n, t]) =>
+    `<div class="stat"><b>${n}</b><span>${esc(t)}</span></div>`).join("");
+}
+
+document.querySelectorAll("[data-track]").forEach(b => b.addEventListener("click", () => {
+  track = b.dataset.track;
+  document.querySelectorAll("[data-track]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+const toggles = [
+  ["hideDone", v => { hideDone = v; }],
+  ["newOnly", v => { newOnly = v; }],
+  ["hybridOnly", v => { hybridOnly = v; }],
+];
+for (const [id, set] of toggles) {
+  $(id).addEventListener("click", e => {
+    const v = e.target.getAttribute("aria-pressed") !== "true";
+    set(v);
+    e.target.setAttribute("aria-pressed", v);
+    render();
+  });
+}
+if (!D.prevDate) $("newOnly").hidden = true;
+render();
+</script>
+</body>
+</html>

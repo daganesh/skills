@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src/shared", "src/server", "tests/server", "tests/express-router.test.ts", "examples/express-router.ts"]
+}

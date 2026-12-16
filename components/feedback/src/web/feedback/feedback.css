@@ -1,0 +1,310 @@
+/*
+ * Styles of the feedback component. Every colour, radius and font comes from a `--feedback-*` token the host defines:
+ *   --feedback-bg, --feedback-surface, --feedback-text, --feedback-muted, --feedback-border, --feedback-border-strong,
+ *   --feedback-primary, --feedback-on-primary, --feedback-danger, --feedback-warning, --feedback-focus,
+ *   --feedback-backdrop, --feedback-shadow, --feedback-radius, --feedback-radius-sm, --feedback-font, --feedback-tap
+ */
+.fbk-dialog {
+  box-sizing: border-box;
+  inline-size: min(36rem, calc(100vw - 1rem));
+  max-inline-size: calc(100vw - 1rem);
+  max-block-size: calc(100dvh - 1rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--feedback-border);
+  border-radius: var(--feedback-radius);
+  background: var(--feedback-bg);
+  color: var(--feedback-text);
+  box-shadow: var(--feedback-shadow);
+  font-family: var(--feedback-font);
+  text-align: start;
+}
+
+.fbk-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.fbk-dialog::backdrop {
+  background: var(--feedback-backdrop);
+}
+
+.fbk-dialog *,
+.fbk-dialog *::before,
+.fbk-dialog *::after {
+  box-sizing: border-box;
+}
+
+.fbk-dialog :focus-visible {
+  outline: 2px solid var(--feedback-focus);
+  outline-offset: 2px;
+}
+
+.fbk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  padding-inline: 1rem 0.5rem;
+  border-block-end: 1px solid var(--feedback-border);
+}
+
+.fbk-heading {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.fbk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-block-size: 0;
+  margin: 0;
+  padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fbk-body > * {
+  flex: none;
+  margin-block: 0;
+}
+
+.fbk-field,
+.fbk-section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.fbk-section > button {
+  align-self: flex-start;
+}
+
+.fbk-label {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.fbk-hint,
+.fbk-warning,
+.fbk-error,
+.fbk-result {
+  margin: 0;
+}
+
+.fbk-hint {
+  color: var(--feedback-muted);
+  font-size: 0.875rem;
+}
+
+.fbk-warning {
+  color: var(--feedback-warning);
+}
+
+.fbk-error {
+  color: var(--feedback-danger);
+  font-size: 0.875rem;
+}
+
+.fbk-error:empty {
+  position: absolute;
+}
+
+.fbk-result {
+  font-weight: 600;
+}
+
+.fbk-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fbk-types .fbk-label {
+  margin-block-end: 0.25rem;
+}
+
+.fbk-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--feedback-tap);
+  cursor: pointer;
+}
+
+.fbk-types .fbk-choice {
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  padding-inline: 0.5rem;
+  overflow-wrap: normal; /* a type name wraps to the next row, never inside the word */
+  border: 1px solid var(--feedback-border-strong);
+  border-radius: var(--feedback-radius-sm);
+  background: var(--feedback-surface);
+}
+
+.fbk-choice input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--feedback-primary);
+}
+
+.fbk-input {
+  inline-size: 100%;
+  min-block-size: var(--feedback-tap);
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--feedback-border-strong);
+  border-radius: var(--feedback-radius-sm);
+  background: var(--feedback-bg);
+  color: var(--feedback-text);
+  font: inherit;
+}
+
+.fbk-input[aria-invalid='true'] {
+  border-color: var(--feedback-danger);
+}
+
+.fbk-textarea {
+  resize: vertical;
+}
+
+.fbk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--feedback-tap);
+  padding-inline: 1rem;
+  border: 1px solid var(--feedback-border-strong);
+  border-radius: var(--feedback-radius-sm);
+  background: var(--feedback-bg);
+  color: var(--feedback-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fbk-button-primary,
+.fbk-button-primary:hover {
+  border-color: var(--feedback-primary);
+  background: var(--feedback-primary);
+  color: var(--feedback-on-primary);
+}
+
+.fbk-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.fbk-icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--feedback-tap);
+  block-size: var(--feedback-tap);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--feedback-radius-sm);
+  background: transparent;
+  color: var(--feedback-text);
+  cursor: pointer;
+}
+
+.fbk-icon-button:hover {
+  border-color: var(--feedback-border-strong);
+}
+
+.fbk-screenshot {
+  align-self: flex-start;
+  max-inline-size: 100%;
+  max-block-size: 14rem;
+  border: 1px solid var(--feedback-border);
+  border-radius: var(--feedback-radius-sm);
+}
+
+.fbk-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fbk-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--feedback-border);
+  border-radius: var(--feedback-radius-sm);
+  background: var(--feedback-surface);
+}
+
+.fbk-image img {
+  inline-size: 100%;
+  block-size: 5rem;
+  object-fit: contain;
+}
+
+.fbk-info summary {
+  min-block-size: var(--feedback-tap);
+  align-content: center;
+  cursor: pointer;
+}
+
+.fbk-details {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--feedback-radius-sm);
+  background: var(--feedback-surface);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.fbk-details dt {
+  font-weight: 600;
+}
+
+.fbk-details dd {
+  margin: 0;
+  margin-block-end: 0.25rem;
+}
+
+.fbk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.fbk-capturing {
+  position: fixed;
+  inset-block-start: 40%;
+  inset-inline: 0;
+  z-index: 40;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2rem);
+  margin-block: 0;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--feedback-border-strong);
+  border-radius: var(--feedback-radius);
+  background: var(--feedback-bg);
+  color: var(--feedback-text);
+  box-shadow: var(--feedback-shadow);
+  font-family: var(--feedback-font);
+}

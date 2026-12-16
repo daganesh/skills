@@ -2,8 +2,9 @@
 """Verify that skills are installed correctly (stdlib only).
 
 Usage:
-  python3 verify-install.py                 # every skill folder next to this script
+  python3 verify-install.py                 # every skill under this repo (plugins/*/skills/*)
   python3 verify-install.py ~/.claude/skills        # an installed skills folder
+  python3 verify-install.py ~/.claude/plugins       # installed plugins
   python3 verify-install.py DIR --skill test-triage [--skill ...]
   python3 verify-install.py DIR --no-smoke  # skip running scripts
 
@@ -39,7 +40,13 @@ def check(skill_dir, smoke):
            f"section '{sec}' present")
     ok(os.path.isfile(os.path.join(skill_dir, "README.md")), "README.md present")
     # relative file references
-    refs = set(re.findall(r"`((?:\.\./)?(?:references|scripts|ui|\.\./[a-z-]+/references)/[\w./-]+\.[a-z]+)`", t))
+    # A path right after "the `<other>` skill (" belongs to that skill, which may sit
+    # in another plugin and is not installed alongside this one: skip it.
+    refs = set()
+    for m in re.finditer(r"`((?:\.\./)?(?:references|scripts|ui|\.\./[a-z-]+/references)/[\w./-]+\.[a-z]+)`", t):
+        other = re.search(r"`([a-z-]+)` skill \($", t[max(0, m.start() - 60):m.start()])
+        if not (other and other.group(1) != name):
+            refs.add(m.group(1))
     for r in sorted(refs):
         ok(os.path.exists(os.path.normpath(os.path.join(skill_dir, r))), f"file exists: {r}")
     # scripts compile
@@ -66,6 +73,18 @@ def check(skill_dir, smoke):
                 ok(r.returncode == 0, f"smoke: {cmd}" + ("" if r.returncode == 0 else f" -> {r.stderr.strip()[:100]}"))
     return res
 
+SKIP = {"node_modules", "__pycache__", ".git", "kits"}  # kits/: third-party, not held to these conventions
+
+def find_skills(root):
+    """Every folder under root that holds a SKILL.md: flat (root/<skill>),
+    plugin (skills/<skill>) and marketplace (plugins/<family>/skills/<skill>) layouts."""
+    out = []
+    for d, subs, files in os.walk(root):
+        subs[:] = sorted(s for s in subs if s not in SKIP and not s.startswith("."))
+        if "SKILL.md" in files:
+            out.append(d); subs[:] = []
+    return out
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("dir", nargs="?", default=os.path.dirname(os.path.abspath(__file__)))
@@ -73,8 +92,17 @@ def main():
     ap.add_argument("--no-smoke", action="store_true")
     a = ap.parse_args()
     root = os.path.abspath(os.path.expanduser(a.dir))
-    names = a.skill or sorted(d for d in os.listdir(root) if os.path.isfile(os.path.join(root, d, "SKILL.md")))
-    bad = 0
+    found = find_skills(root)
+    if a.skill:
+        missing = [s for s in a.skill if not any(os.path.basename(d) == s for d in found)]
+        found = [d for d in found if os.path.basename(d) in a.skill]
+    else:
+        missing = []
+    names = [os.path.relpath(d, root) for d in found]
+    bad = len(missing)
+    for s in missing: print(f"FAIL {s} (not found under {root})")
+    if not found and not missing:
+        print(f"no skills found under {root}"); sys.exit(1)
     for n in names:
         res = check(os.path.join(root, n), not a.no_smoke)
         fails = [m for ok_, m in res if not ok_]
