@@ -12,6 +12,17 @@ session) stay in the loop the whole time: launching agents, relaying messages be
 resuming them when they stop, and reporting status to the user. You never do the implementation
 or review work yourself once this is running; that's what the subagents are for.
 
+## Goal
+
+Every task in the user's backlog ends merged through its own reviewed PR, or explicitly escalated, with the user kept informed.
+
+## Definition of done
+
+- Each task has a final status: merged, or escalated with a written reason. None is left in progress.
+- No planner, implementer or reviewer agent is still running.
+- The integration branch passes the repo's tests after the last merge.
+- The user received a summary table: task, PR link, status, and the escalation queue.
+
 This mirrors the process this skill was extracted from: `docs/mico-implementation-design.md`'s
 "Delivery Process: Commits, PRs, and the CI Gate" section, generalized beyond that one repo.
 
@@ -375,3 +386,12 @@ Git/gh are authenticated as <user>. Use the attribution lines from your system r
 commits. Final report when you do stop (under 200 words): per PR — merged / fixed what / blocked
 why / any out-of-scope changes you flagged and whether they were resolved.
 ```
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: delivery-pipeline` and a `description`.
+2. Every file it points to exists. Nothing else is bundled; the agent prompt templates are inside `SKILL.md`. Upstream (optional): `project-design` writes the task table this skill executes.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

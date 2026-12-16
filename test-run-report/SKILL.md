@@ -7,6 +7,16 @@ description: Run the repo's automated test suites, write a report for the run (r
 
 Goal: every test run leaves a report in git that a human can review, and that can be compared with earlier runs. The skill runs and records; the human decides whether the run is acceptable.
 
+## Goal
+
+Every test run leaves a committed report a human can review and compare with earlier runs.
+
+## Definition of done
+
+- All automated suites listed in `testing.md` ran, or the skipped ones are listed with reasons.
+- The report file exists with summary, failures with risk, flaky tests, coverage, runtime, manual tests due, and a comparison with the previous run.
+- The report is committed and the user was asked to review it; the skill did not declare the run acceptable.
+
 Read first: `.agents/knowledge/testing.md` (exact commands per package and level, coverage command and report path, baseline), `../review-tests/references/test-strategy.md` (levels and risk levels). If `testing.md` is missing, derive the commands from the repo and ask before running anything long.
 
 ## Run
@@ -81,3 +91,13 @@ When asked to compare two runs (by date, sha or file name), read both JSON files
 - Keep the report factual: numbers, names, files, commands. No judgement about quality beyond the recorded failures and flakiness.
 - The JSON must include the same counts as the markdown summary. If they disagree, stop and fix the report before committing.
 - Update the baseline block in `testing.md` only if the user asks for a baseline update.
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: test-run-report` and a `description`.
+2. Every file it points to exists. Reads `../review-tests/references/test-strategy.md`; `review-tests` must be installed next to this skill. Needs `.agents/knowledge/testing.md` in the target repo (else derives commands and asks).
+3. Required sibling skills are installed in the same skills folder: `review-tests`.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

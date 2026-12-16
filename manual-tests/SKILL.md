@@ -7,6 +7,16 @@ description: Keep the repo's list of manual tests (.agents/manual-tests.md) curr
 
 Goal: a single, git-tracked list of the behaviors that a human must check, kept accurate, and runnable by a human tester on request. The list lives in the repo at `.agents/manual-tests.md` so it survives sessions and is reviewed in PRs like any other file.
 
+## Goal
+
+`.agents/manual-tests.md` is an accurate, git-tracked list of what a human must check, and a tester can run it and record results.
+
+## Definition of done
+
+- The file exists, every entry has an ID, a risk level, steps and a "why manual" note, and no entry duplicates an automated test.
+- List changes are in their own commit, and the user was told what was added, retired or changed.
+- After a tester session: every presented entry has its "Last run" line updated with date and result, and failures were reported to the user.
+
 Read first: `../review-tests/references/test-strategy.md` (risk levels, when a behavior is manual). Read the list itself before changing it.
 
 ## The list
@@ -72,3 +82,13 @@ Last updated: <date> / <commit>
 
 <entries in the format above, sorted by ID>
 ```
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: manual-tests` and a `description`.
+2. Every file it points to exists. Reads `../review-tests/references/test-strategy.md`; `review-tests` must be installed next to this skill.
+3. Required sibling skills are installed in the same skills folder: `review-tests`.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log viewer</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Log viewer</h1>
+  <select id="sess"></select><button id="reload" title="Reload sessions">&#8635;</button><span id="meta" style="color:var(--mut)"></span></header>
+<div class="bar">
+  <label>From <input class="t" id="from" placeholder="2025-05-06 12:00:00 (UTC)"></label>
+  <label>To <input class="t" id="to" placeholder="2025-05-06 12:05:00 (UTC)"></label>
+  <label>Min level <select id="lvl"><option value="">all</option><option>DEBUG</option><option>INFO</option><option>WARNING</option><option>ERROR</option></select></label>
+  <label>Search <input type="text" id="q" placeholder="text, id or /regex/"></label>
+  <span id="svc" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+  <button id="reset">Reset</button>
+</div>
+<canvas id="tl" title="Event density; red = errors. Click to zoom to that bucket."></canvas>
+<nav id="tabs"><button data-p="log" class="on">Log</button><button data-p="errors">Errors</button><button data-p="flow">Flow</button><button data-p="summary">Summary</button><span id="count"></span></nav>
+<main>
+  <div class="pane on" id="p-log"></div><div class="pane" id="p-errors"></div>
+  <div class="pane" id="p-flow"></div><div class="pane" id="p-summary"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), RANK={UNKNOWN:0,DEBUG:1,INFO:2,WARNING:3,ERROR:4}, PAGE=2000;
+let E=[], F={events:[]}, S={}, off=0, cur=[], colors={};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const col=n=>colors[n]||(colors[n]='hsl('+([...n].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360)+',55%,42%)');
+const get=(u,t)=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return t?r.text():r.json()});
+const norm=v=>{v=v.trim().replace(' ','T');return v};
+function matcher(){const q=$('#q').value.trim();if(!q)return null;
+  if(q.length>2&&q[0]=='/'&&q.endsWith('/'))try{const r=new RegExp(q.slice(1,-1),'i');return e=>r.test(e.message)||r.test(Object.values(e.ids).join(' '))}catch(_){}
+  const l=q.toLowerCase();return e=>e.message.toLowerCase().includes(l)||Object.values(e.ids).some(v=>v.toLowerCase().includes(l))}
+function filt(skipTime){const f=norm($('#from').value),t=norm($('#to').value),min=RANK[$('#lvl').value]||0,m=matcher(),
+  on=new Set([...document.querySelectorAll('#svc input:checked')].map(x=>x.value));
+  return E.filter(e=>on.has(e.service)&&RANK[e.level]>=min&&(!m||m(e))&&(skipTime||((!f||e.timestamp>=f)&&(!t||e.timestamp.slice(0,t.length)<=t))))}
+function render(){cur=filt();$('#count').textContent=cur.length+' / '+E.length+' entries';draw();
+  const el=$('#p-log');if(!cur.length){el.innerHTML='<div class="empty">No entries match the filters.</div>';return}
+  off=Math.min(off,Math.max(0,cur.length-1));const sl=cur.slice(off,off+PAGE);
+  el.innerHTML=(off?'<div class="pg"><button id="prev">&#9650; earlier</button> '+off+' hidden above</div>':'')+sl.map(row).join('')+
+   (off+PAGE<cur.length?'<div class="pg"><button id="next">&#9660; later</button> '+(cur.length-off-PAGE)+' more below</div>':'');
+  const p=$('#prev'),n=$('#next');if(p)p.onclick=()=>{off=Math.max(0,off-PAGE);render()};if(n)n.onclick=()=>{off+=PAGE;render()}}
+function row(e){return '<div class="row lvl-'+e.level+'" data-i="'+e.i+'"><span class="t">'+e.timestamp.slice(11,23)+'</span><span class="s"><span class="chip" style="background:'+col(e.service)+'">'+esc(e.service)+'</span></span><span class="l">'+e.level+'</span><span class="m">'+esc(e.message)+'</span></div>'}
+document.addEventListener('click',ev=>{const r=ev.target.closest('.row');if(!r||ev.target.closest('.detail'))return;
+  const nx=r.nextElementSibling;if(nx&&nx.classList.contains('detail')){nx.remove();return}
+  const e=E[+r.dataset.i],d=document.createElement('div');d.className='detail';
+  d.textContent=e.raw_line+(Object.keys(e.ids).length?'\nids: '+JSON.stringify(e.ids):'')+'\norigin: '+e.origin+'  #'+e.i;r.after(d)});
+function tab(p){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p==p));document.querySelectorAll('.pane').forEach(x=>x.classList.toggle('on',x.id=='p-'+p))}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
+function jump(i){const e=E[i];$('#from').value=$('#to').value=$('#q').value='';$('#lvl').value='';
+  document.querySelectorAll('#svc input').forEach(x=>x.checked=true);cur=filt();const pos=cur.findIndex(x=>x.i==i);off=Math.max(0,pos-150);tab('log');render();
+  const r=document.querySelector('.row[data-i="'+i+'"]');if(r){r.classList.add('hit');r.scrollIntoView({block:'center'});setTimeout(()=>r.classList.remove('hit'),4000)}}
+function draw(){const c=$('#tl'),w=c.width=c.clientWidth,h=c.height=46,x=c.getContext('2d');x.clearRect(0,0,w,h);const all=filt(true);if(!all.length)return;
+  const t0=Date.parse(all[0].timestamp),t1=Date.parse(all[all.length-1].timestamp),n=Math.max(1,Math.floor(w/6)),sp=Math.max(1,t1-t0),b=Array.from({length:n},()=>[0,0]);
+  all.forEach(e=>{const k=Math.min(n-1,Math.floor((Date.parse(e.timestamp)-t0)/sp*n));b[k][0]++;if(e.level=='ERROR')b[k][1]++});
+  const mx=Math.max(...b.map(v=>v[0])),st=getComputedStyle(document.body);c._b={t0,sp,n};
+  b.forEach((v,k)=>{const hh=v[0]/mx*(h-4);x.fillStyle=st.getPropertyValue('--acc');x.fillRect(k*w/n,h-hh,w/n-1,hh);if(v[1]){x.fillStyle=st.getPropertyValue('--err');x.fillRect(k*w/n,h-hh,w/n-1,Math.max(3,v[1]/v[0]*hh))}})}
+$('#tl').onclick=ev=>{const c=ev.target,b=c._b;if(!b)return;const k=Math.floor(ev.offsetX/c.clientWidth*b.n),a=b.t0+k*b.sp/b.n,z=b.t0+(k+1)*b.sp/b.n,f=d=>new Date(d).toISOString().replace('T',' ').slice(0,19);
+  $('#from').value=f(a);$('#to').value=f(z);off=0;render()};
+function panes(){const er=E.filter(e=>e.level=='ERROR');
+  $('#p-errors').innerHTML=er.length?'<table><tr><th>#</th><th>Time</th><th>Service</th><th>Message</th></tr>'+er.map(e=>'<tr class="click" data-i="'+e.i+'"><td>'+e.i+'</td><td>'+e.timestamp.slice(11,23)+'</td><td>'+esc(e.service)+'</td><td>'+esc(e.message.split('\n')[0].slice(0,200))+'</td></tr>').join('')+'</table>':'<div class="empty">No errors in this session.</div>';
+  const ev=F.events||[];$('#p-flow').innerHTML=ev.length?'<table><tr><th>Time</th><th>Call</th><th>Via</th><th>Operation</th></tr>'+ev.map(x=>'<tr class="click" data-i="'+x.idx+'"><td>'+x.timestamp.slice(11,23)+'</td><td>'+esc(x.caller)+' &rarr; '+esc(x.callee)+'</td><td>'+esc(x.via)+'</td><td>'+esc(x.operation)+'</td></tr>').join('')+'</table><details><summary class="pg">Mermaid source</summary><pre id="mm"></pre></details>':'<div class="empty">No inter-service calls detected (or call graph disabled in config).</div>';
+  document.querySelectorAll('tr.click').forEach(r=>r.onclick=()=>jump(+r.dataset.i))}
+async function load(id){const b='/api/sessions/'+id+'/';[E,F,S]=await Promise.all([get(b+'aligned.json'),get(b+'flow.json'),get(b+'session.json')]);
+  const sm=await get(b+'summary.txt',1);$('#p-summary').innerHTML='<pre>'+esc(sm)+'</pre>';
+  const names=[...new Set(E.map(e=>e.service))].sort();$('#svc').innerHTML=names.map(n=>'<label><input type="checkbox" checked value="'+esc(n)+'"><span class="chip" style="background:'+col(n)+'">'+esc(n)+'</span></label>').join('');
+  document.querySelectorAll('#svc input').forEach(x=>x.onchange=()=>{off=0;render()});
+  $('#meta').textContent=(S.window&&S.window.start?'window '+S.window.start.slice(0,19)+' → '+(S.window.end||'now').slice(0,19)+' UTC':'all time');
+  panes();try{const m=await get(b+'flow.mermaid',1);const e=$('#mm');if(e)e.textContent=m}catch(_){}off=0;render()}
+async function sessions(){const l=await get('/api/sessions');$('#sess').innerHTML=l.map(s=>'<option value="'+s.id+'">'+s.id+' ('+s.entries+' entries, '+s.errors+' errors)</option>').join('')||'<option>no sessions</option>';
+  const q=new URLSearchParams(location.search).get('session');if(q)$('#sess').value=q;if(l.length)load($('#sess').value);else $('#p-log').innerHTML='<div class="empty">No sessions yet. Run: logview.py full</div>'}
+$('#sess').onchange=()=>load($('#sess').value);$('#reload').onclick=sessions;
+['from','to','q'].forEach(i=>$('#'+i).oninput=()=>{off=0;render()});$('#lvl').onchange=()=>{off=0;render()};
+$('#reset').onclick=()=>{['from','to','q'].forEach(i=>$('#'+i).value='');$('#lvl').value='';document.querySelectorAll('#svc input').forEach(x=>x.checked=true);off=0;render()};
+addEventListener('resize',draw);sessions();
+</script></body></html>

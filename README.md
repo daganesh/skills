@@ -26,6 +26,12 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 | [`manual-tests`](manual-tests/README.md) | Keeps and runs `.agents/manual-tests.md`, the list of human-checked behaviors. |
 | [`test-run-report`](test-run-report/README.md) | Runs the suites and commits a comparable report per run. |
 
+**Debugging and triage**
+| Skill | What it does |
+|---|---|
+| [`test-triage`](test-triage/README.md) | Setup interview connects your test command; then runs the cycle execute → monitor → triage → fix or escalate → re-run, with an issues table and dashboard. |
+| [`log-viewer`](log-viewer/README.md) | Setup connects Docker, local files and processes; collects, aligns and parses logs, builds an error summary, call graph and a local HTML viewer. |
+
 **Cost**
 | Skill | What it does |
 |---|---|
@@ -43,6 +49,15 @@ cp -r create-feedback-form ~/.claude/skills/
 ```
 
 Then invoke it by name (e.g. `/create-feedback-form`) or describe the task and let Claude pick it up from the skill's description.
+
+## Verifying an installation
+
+Every skill states its **Goal**, **Definition of done** and a **Verify installation** checklist in its `SKILL.md`. To check automatically (front matter, referenced files, script compile, smoke tests, required sibling skills):
+
+```sh
+python3 verify-install.py ~/.claude/skills          # all installed skills
+python3 verify-install.py ~/.claude/skills --skill test-triage
+```
 
 ## Adding a skill
 

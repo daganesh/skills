@@ -7,6 +7,17 @@ description: Review an existing test suite (backend and frontend) and turn the f
 
 Goal: a smaller, cheaper suite with the right tests at the right level, and a manual test list that only holds what cannot be automated. Output is a prioritized to-do list grouped into proposed PRs. Nothing is written to GitHub until the user approves.
 
+## Goal
+
+The user holds a prioritized, approved plan to make the test suite smaller, cheaper and better placed, with one GitHub issue per approved PR group.
+
+## Definition of done
+
+- Every test is inventoried and classified by level; findings carry a type and a priority.
+- Findings are grouped into proposed PRs and the user approved, edited or rejected each group.
+- One issue per approved group exists (links reported); nothing else was changed: no code, PRs, deleted tests or manual-list edits.
+- Manual entries that can now be automated were flagged to the user.
+
 Read first: `references/test-strategy.md` (levels, risk levels, decision rule, regression rule), `references/scoring.md` (findings, priority), `references/issue-template.md`.
 
 ## Steps
@@ -39,3 +50,12 @@ Read first: `references/test-strategy.md` (levels, risk levels, decision rule, r
 - State what could not be measured instead of guessing. Do not claim a test is redundant without naming the test or level that covers the same behavior.
 - Prefer shrinking the suite: Delete and Move down rank above Add when priorities tie.
 - Every high-risk behavior must end up covered by an automated test, a manual entry, or an explicit stated gap.
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: review-tests` and a `description`.
+2. Every file it points to exists. Needs the five files in `references/`. Other testing skills read `references/test-strategy.md` from this folder, so install it with them.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.
