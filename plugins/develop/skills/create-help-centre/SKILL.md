@@ -9,6 +9,16 @@ Writes the help for one app and shows it with the ready-made [help-page componen
 
 Read the repo's agent and contributor docs first (`.agents/`, `README`, `CLAUDE.md`). Follow the repo's patterns over anything below.
 
+## Goal
+
+Users of the app, and their agents, can find accurate help and API documentation in the app, written from the code and checked against it.
+
+## Definition of done
+
+- The Phase 7 checks ran: tests, type check and lint pass; every page loads and every link resolves; `/llms.txt` and the files it names are served.
+- Every statement in the guides was checked against the code, or listed as unconfirmed.
+- The user received the hand-over report: pages written, API reference vs code differences, what is now public, and checks not run.
+
 ## Rules for every phase
 
 - **Write from the code, not from memory or old docs.** Check each statement (a button label, a limit, a permission, an error) in the code that enforces it. Leave out what you cannot confirm, and list it at hand-over.
@@ -123,3 +133,12 @@ Report: pages written, **differences between the API reference and the code** (a
 ## Refreshing existing help
 
 Regenerate the API file, repeat the comparison with the code (Phase 3), then compare each guide with the code that changed since it was last edited. Edit what is wrong; do not rewrite pages that are still true.
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: create-help-centre` and a `description`.
+2. Every file it points to exists. Nothing else is bundled; the `help-page` component is fetched from the `daganesh/skills` repository at use time, so network access to GitHub is needed.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

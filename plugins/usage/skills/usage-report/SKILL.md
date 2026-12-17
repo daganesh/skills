@@ -9,6 +9,16 @@ Estimates Claude Code spend and active time **per project**, from this machine's
 session's) own `~/.claude/projects/*.jsonl` transcripts. It is a **token-cost estimate**, not
 an authoritative bill — see Caveats below.
 
+## Goal
+
+The user sees an estimate of Claude Code spend and active hours per project for the period they asked about, with its limits stated.
+
+## Definition of done
+
+- The script ran for the requested period without error.
+- A per-project table (cost, tokens, hours) was presented, not raw output unless asked.
+- The caveats were stated: estimate, not a bill; official figures are at claude.ai/settings/usage.
+
 ## Running it
 
 The script lives at `scripts/usage_report.py`, relative to this file. When this skill is
@@ -69,3 +79,18 @@ fragment that project's numbers):
 Pricing lives in the `PRICING` dict near the top of `scripts/usage_report.py`. If current
 prices are needed and might have changed, check the `claude-api` skill's cached model/pricing
 table (or ask the user) before editing — don't guess new numbers.
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: usage-report` and a `description`.
+2. Every file it points to exists. Needs `scripts/usage_report.py` and `python3`.
+3. Smoke test passes (exit code 0):
+
+```sh
+python3 scripts/usage_report.py --help
+python3 scripts/usage_report.py --days 1 --json | python3 -c 'import json,sys; json.load(sys.stdin)'
+```
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

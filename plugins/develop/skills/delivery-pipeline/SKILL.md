@@ -12,6 +12,17 @@ invoking session) stay in the loop the whole time: launching agents, relaying me
 them, resuming them when they stop, and reporting status to the user. You never do the design,
 test, implementation or review work yourself once this is running; that's what the subagents are for.
 
+## Goal
+
+Every task in the user's backlog ends merged through its own reviewed PR, or explicitly escalated, with the user kept informed.
+
+## Definition of done
+
+- Each task has a final status: merged, or escalated with a written reason. None is left in progress.
+- No designer, test-builder, implementer or reviewer agent is still running.
+- `main` passes the repo's tests after the last merge.
+- The user received a summary table: task, PR link, status, and the escalation queue.
+
 ## The four agent types
 
 | Agent | Input | Output | Touches |
@@ -545,3 +556,12 @@ commits. Final report when you do stop (under 200 words): per task — merged / 
 test, the root cause, and who fixed it) / blocked why and who it should go back to (designer,
 test-builder, implementer) / any out-of-scope changes you flagged and whether they were resolved.
 ```
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: delivery-pipeline` and a `description`.
+2. Every file it points to exists. Nothing else is bundled; the four agent prompt templates are inside `SKILL.md`. Upstream (optional): `project-design` writes the task table this skill executes.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

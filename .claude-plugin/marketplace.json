@@ -12,7 +12,7 @@
     {
       "name": "test",
       "source": "./plugins/test",
-      "description": "plan-tests-for-change, review-tests, manual-tests, test-run-report",
+      "description": "plan-tests-for-change, review-tests, manual-tests, test-run-report, test-triage, log-viewer",
       "category": "testing"
     },
     {

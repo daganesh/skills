@@ -3,6 +3,16 @@ name: create-knowledge-base
 description: Set up or update a .agents/ knowledge base in a repository so AI coding agents can understand the codebase without reading all source files upfront — covering both semantic concepts (architecture, testing, api, etc.) and the significant, high-influence code components (core classes/modules that anchor most of the codebase). Use when onboarding a repo (or a folder of repos) to an agent-friendly workflow, or when refreshing/verifying one that already exists. Language- and tool-agnostic.
 ---
 
+## Goal
+
+An agent can orient in the target repo by reading `.agents/README.md` and one or two linked files, instead of crawling the source.
+
+## Definition of done
+
+- Every item in this file's final "Done when" checklist is ticked (index with topic and component tables, verified paths and line numbers, root pointer files, skill files).
+- The user was told which mode ran (create or update), which agents got pointer files, and whether the test skills were referenced.
+- Changes are committed or the user was told they are not.
+
 You are setting up (or updating) a `.agents/` knowledge base so that AI coding agents — and humans — can orient in a codebase quickly, by reading a small curated index first instead of crawling every source file. The knowledge base has two complementary layers: **semantic/topic files** (architecture, testing, api, auth, …) and **component files** (the specific classes/modules that form the codebase's backbone). Neither layer alone is enough: topic files give the map, component files give agents a precise, verified foothold in the actual code, and the links between the two are what let an agent find "just enough" context fast instead of either guessing or reading everything. Work through the setup questions, then follow the steps in order.
 
 ## Step 0 — Setup questions (ask before doing anything)
@@ -223,3 +233,12 @@ In the final message, state clearly that the test skills (`plan-tests-for-change
 - [ ] Skill files have numbered steps with exact, repo-correct commands
 - [ ] Test skills: the user was told about `plan-tests-for-change` and `review-tests` in Step 0; unless they opted out, `testing.md` has the "Test skills" section and the facts those skills read, `new-feature.md` / `write-test.md` reference them, and the final message says whether they are installed
 - [ ] (If applicable) changes committed / PR opened against the right branch
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: create-knowledge-base` and a `description`.
+2. Every file it points to exists. Optional companions (recommended): `plan-tests-for-change` and `review-tests`, referenced from the generated `testing.md`.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

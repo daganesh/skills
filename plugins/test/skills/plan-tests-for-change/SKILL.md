@@ -7,6 +7,16 @@ description: When a component, feature or code change is added, decide which tes
 
 Goal: the smallest set of tests that gives real confidence in the change, at the cheapest sufficient level, placed where the repo expects them, with the rest recorded as manual tests.
 
+## Goal
+
+For a given change, the smallest set of tests that gives real confidence is decided: level, file, risk and technique per case, and the rest recorded as manual tests.
+
+## Definition of done
+
+- Each changed behavior is one "When X, then Y" line mapped to an existing test to extend, a new test (level, file, risk, design technique), or a manual entry.
+- Bug fixes have a regression test that fails without the fix and passes with it (shown, not claimed).
+- The plan was given to the user (or put in the PR description) and any manual entries went through `manual-tests`.
+
 Read first: `.agents/knowledge/testing.md` (commands, level locations, placement, canonical examples, budget), `references/test-strategy.md` (levels, risk levels, decision rule, regression rule) and `references/playbooks.md` (easy-to-miss behaviors by domain). If the knowledge file is missing, say so and derive what you need from the repo.
 
 ## Steps
@@ -40,3 +50,12 @@ Read first: `.agents/knowledge/testing.md` (commands, level locations, placement
 - Prefer extending over adding; prefer lower levels over higher ones.
 - Every high-risk behavior ends up as a test, a manual test, or an explicit stated gap.
 - Do not edit production code or existing tests in this skill.
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: plan-tests-for-change` and a `description`.
+2. Every file it points to exists. Needs `references/test-strategy.md` and `references/playbooks.md` (bundled). Reads `.agents/knowledge/testing.md` in the target repo if present (created by `create-knowledge-base`); says so if missing.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

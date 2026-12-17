@@ -27,6 +27,12 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 | [`manual-tests`](plugins/test/skills/manual-tests/README.md) | Keeps and runs `.agents/manual-tests.md`, the list of human-checked behaviors. |
 | [`test-run-report`](plugins/test/skills/test-run-report/README.md) | Runs the suites and commits a comparable report per run. |
 
+**Debugging and triage**
+| Skill | What it does |
+|---|---|
+| [`test-triage`](plugins/test/skills/test-triage/README.md) | Setup interview connects your test command; then runs the cycle execute → monitor → triage → fix or escalate → re-run, with an issues table and dashboard. |
+| [`log-viewer`](plugins/test/skills/log-viewer/README.md) | Setup connects Docker, local files and processes; collects, aligns and parses logs, builds an error summary, call graph and a local HTML viewer. |
+
 **Cost**
 | Skill | What it does |
 |---|---|
@@ -90,6 +96,17 @@ cp -r plugins/develop/skills/create-feedback-form ~/.claude/skills/
 ```
 
 `effort-estimator/` is a standalone script, not part of any plugin: run it from a clone.
+
+## Verifying an installation
+
+Every skill states its **Goal**, **Definition of done** and a **Verify installation** checklist in its `SKILL.md`. To check automatically (front matter, referenced files, script compile, smoke tests, required sibling skills):
+
+```sh
+python3 verify-install.py                           # every skill in this repo
+python3 verify-install.py ~/.claude/plugins         # installed plugins
+python3 verify-install.py ~/.claude/skills          # skills copied by hand
+python3 verify-install.py --skill test-triage       # one skill
+```
 
 ## Adding a skill
 

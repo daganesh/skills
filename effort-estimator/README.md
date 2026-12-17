@@ -71,3 +71,5 @@ The tail is real: a few multi-agent design/orchestration sessions cost $100–$3
 
 ---
 Not a skill (no `SKILL.md`): a standalone script. Companion to [`usage-report`](../plugins/usage/skills/usage-report/README.md) (actual spend); use it to budget work before [`delivery-pipeline`](../plugins/develop/skills/delivery-pipeline/README.md) runs a [`project-design`](../plugins/develop/skills/project-design/README.md) plan. Up: [skills index](../README.md)
+
+**Goal:** give a cost/time range for a planned task from the user's own history. **Done when:** `python3 estimate.py --kind feature --size M` prints a range, and `python3 -I analyze.py` regenerates `calibration.json` without error. Install check for all skills: `python3 verify-install.py` in the repo root.

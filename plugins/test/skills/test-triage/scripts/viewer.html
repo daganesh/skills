@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Triage</title>
+<style>
+  :root { --bg:#fff; --panel:#f6f8fa; --border:#d0d7de; --fg:#1f2328; --dim:#656d76; --accent:#0969da;
+    --pending:#6e7781; --analyzed:#0969da; --in_progress:#bc4c00; --needs_review:#8250df; --fixed:#1a7f37;
+    --passed:#2da44e; --skipped:#8c959f; --deferred:#57606a; --wont_fix:#848d97; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --fg:#e6edf3;
+    --dim:#8b949e; --accent:#58a6ff; --pending:#8b949e; --analyzed:#58a6ff; --in_progress:#f0883e; --needs_review:#bc8cff;
+    --fixed:#3fb950; --passed:#2ea043; --skipped:#6e7681; --deferred:#8b949e; --wont_fix:#6e7681; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.45 system-ui,sans-serif; }
+  header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--border); padding:8px 16px; z-index:5; }
+  h1 { font-size:14px; margin:0 12px 0 0; display:inline; }
+  .chips { margin-top:6px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .chip { border:1px solid var(--border); border-radius:12px; padding:2px 9px; cursor:pointer; background:var(--panel); color:var(--fg); font:inherit; }
+  .chip[aria-pressed=true] { outline:2px solid var(--accent); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  select, input { background:var(--panel); color:var(--fg); border:1px solid var(--border); border-radius:4px; padding:3px 6px; font:inherit; }
+  main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:12px 16px; }
+  @media (max-width:800px) { main { grid-template-columns:1fr; } }
+  details { border:1px solid var(--border); border-radius:6px; margin-bottom:8px; background:var(--panel); }
+  summary { padding:6px 10px; cursor:pointer; font-weight:600; }
+  .row { padding:5px 10px; border-top:1px solid var(--border); cursor:pointer; display:flex; gap:8px; align-items:baseline; }
+  .row:hover, .row.sel { background:color-mix(in srgb, var(--accent) 12%, transparent); }
+  .id { overflow-wrap:anywhere; flex:1; }
+  .hist { font-family:ui-monospace,monospace; color:var(--dim); font-size:11px; }
+  #detail { position:sticky; top:84px; align-self:start; max-height:calc(100vh - 100px); overflow:auto; border:1px solid var(--border); border-radius:6px; padding:10px 14px; background:var(--panel); }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:8px; max-height:40vh; overflow:auto; }
+  .dim { color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Test Triage</h1><span id="run" class="dim"></span>
+  <div class="chips" id="chips"></div>
+  <div class="chips">
+    <label class="dim">group <select id="group"><option>cluster</option><option>category</option><option>suite</option><option>file</option><option>status</option></select></label>
+    <input id="q" placeholder="filter by id" size="22">
+    <span class="dim" id="upd"></span>
+  </div>
+</header>
+<main><section id="list"></section><aside id="detail"><span class="dim">Select a test.</span></aside></main>
+<script>
+const STATUSES = ["pending","analyzed","in_progress","needs_review","fixed","passed","skipped","deferred","wont_fix"];
+let rows = [], active = new Set(["pending","analyzed","in_progress","needs_review"]), sel = null, open = new Set();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dot = s => `<span class="dot" style="background:var(--${s})"></span>`;
+
+function renderChips() {
+  const n = {}; rows.forEach(r => n[r.status] = (n[r.status]||0)+1);
+  $("chips").innerHTML = STATUSES.map(s => `<button class="chip" aria-pressed="${active.has(s)}" data-s="${s}">${dot(s)}${s.replace("_"," ")} ${n[s]||0}</button>`).join("")
+    + `<button class="chip" id="all">all</button>`;
+  $("chips").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { active.has(b.dataset.s) ? active.delete(b.dataset.s) : active.add(b.dataset.s); render(); });
+  $("all").onclick = () => { active = new Set(STATUSES); render(); };
+}
+function renderList() {
+  const g = $("group").value, q = $("q").value.toLowerCase();
+  const by = {};
+  rows.filter(r => active.has(r.status) && r.id.toLowerCase().includes(q)).forEach(r => (by[r[g] || "(none)"] ||= []).push(r));
+  const keys = Object.keys(by).sort((a,b) => by[b].length - by[a].length);
+  $("list").innerHTML = keys.map(k => `<details ${open.has(k) || keys.length < 4 ? "open" : ""} data-k="${esc(k)}"><summary>${esc(k)} <span class="dim">(${by[k].length})</span></summary>`
+    + by[k].map(r => `<div class="row ${r.id === sel ? "sel" : ""}" data-id="${esc(r.id)}" data-f="${esc(r.file_name)}">${dot(r.status)}<span class="id">${esc(r.id)}</span><span class="hist">${esc(r.history)}</span></div>`).join("") + `</details>`).join("") || `<p class="dim">Nothing matches the filters.</p>`;
+  $("list").querySelectorAll("details").forEach(d => d.ontoggle = () => d.open ? open.add(d.dataset.k) : open.delete(d.dataset.k));
+  $("list").querySelectorAll(".row").forEach(el => el.onclick = () => { sel = el.dataset.id; showDetail(el.dataset.f); renderList(); });
+}
+async function showDetail(f) {
+  const r = await (await fetch("/details/" + f)).json();
+  $("detail").innerHTML = `<h3 style="margin:0 0 6px">${esc(r.id)}</h3>
+    <div>${dot(r.status)}<b>${r.status}</b> · category <b>${esc(r.category||"-")}</b> · cluster <b>${esc(r.cluster||"-")}</b> · suite ${esc(r.suite||"-")}</div>
+    <div class="dim">${esc(r.file)} · history ${esc(r.history)} · updated ${esc(r.updated_at)}</div>
+    ${r.initial_analysis ? `<h4>Analysis</h4><p>${esc(r.initial_analysis)}</p>` : ""}
+    ${r.suggestion ? `<h4>Suggestion</h4><p>${esc(r.suggestion)}</p>` : ""}
+    <h4>Failure output</h4><pre>${esc(r.log_output || "(none)")}</pre>
+    ${r.comments ? `<h4>Comments</h4><pre>${esc(r.comments)}</pre>` : ""}`;
+}
+function render() { renderChips(); renderList(); }
+async function load() {
+  try {
+    rows = await (await fetch("/index")).json();
+    const run = await (await fetch("/run")).json();
+    $("run").textContent = run.commit ? `${run.branch}@${run.commit} · ${run.finished_at || "running"}` : "";
+    $("upd").textContent = "refreshed " + new Date().toLocaleTimeString();
+    render();
+  } catch (e) { $("upd").textContent = "server unreachable"; }
+}
+$("group").onchange = renderList; $("q").oninput = renderList;
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

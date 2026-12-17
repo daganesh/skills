@@ -7,6 +7,17 @@ description: Add an in-app feedback / bug-report form to a project - collects ty
 
 Generic, stack-agnostic recipe for an in-app feedback form plus its storage and delivery. Adapt to the host app's framework, UI kit, i18n, styling and test conventions (read the repo's agent/contributor docs first). Follow the repo's existing patterns over anything below.
 
+## Goal
+
+A user of the finished app can open a feedback form, submit it, and the submission is stored and delivered to the destination the project owner chose.
+
+## Definition of done
+
+- The form opens from the chosen location and offers the chosen types, severities and optional screenshot/system info.
+- Submitting creates an issue record in the chosen storage and the delivery adapter (DB API, email or GitHub issue) delivered it; verified with a real or dry-run submission, and the result is quoted.
+- The repo's tests and linters pass, including new tests for the form and the adapter.
+- The user received a short hand-over: where the code is, required env vars/secrets, and how to change destination or types.
+
 ## Phase 1 - Discover and ask
 
 First inspect the code for answers; only ask about what is still unknown. Never ask what the code already tells you.
@@ -108,3 +119,12 @@ interface IFeedbackSink { send(issue: FeedbackIssue): Promise<DeliveryResult> }
 - Run the repo's lint, typecheck, tests, build.
 - Manually check: screenshot excludes the dialog, redaction works, small viewport, RTL if supported, offline path.
 - Summarize to the user: chosen config, files added, required env vars/secrets and how to obtain them, and anything that fell back (e.g. mailto without attachment).
+
+## Verify installation
+
+The skill is installed correctly when all of these hold (run from this skill's folder):
+
+1. `SKILL.md` exists and its front matter has `name: create-feedback-form` and a `description`.
+2. Every file it points to exists. Nothing else is bundled; the skill is a single `SKILL.md`.
+
+Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.
