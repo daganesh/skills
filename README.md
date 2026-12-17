@@ -11,6 +11,7 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 |---|---|
 | [`project-design`](plugins/develop/skills/project-design/README.md) | PRD → design doc, decision log and task-table plan, via a one-decision-at-a-time interview. |
 | [`delivery-pipeline`](plugins/develop/skills/delivery-pipeline/README.md) | Works a task backlog with designer, test-builder, implementer and reviewer agents (tests and code built in parallel on one branch, each role owning its own files), one PR per task. |
+| [`bug-solver-pipeline`](plugins/develop/skills/bug-solver-pipeline/README.md) | Fixes open bugs with root-cause, designer, tester, implementer and reviewer agents: root cause written into the issue, tests from the issue alone that fail before and pass after, high-stakes designs stopped for review, one PR per bug. |
 | [`create-feedback-form`](plugins/develop/skills/create-feedback-form/README.md) | Adds an in-app feedback / bug-report form with storage and delivery. |
 | [`create-help-centre`](plugins/develop/skills/create-help-centre/README.md) | Writes an app's help centre and API docs from its code, readable by people and agents. |
 
@@ -69,7 +70,7 @@ The repo is a Claude Code plugin marketplace (`daganesh-skills`) with three plug
 
 | Plugin | Skills |
 |---|---|
-| `develop` | project-design, delivery-pipeline, create-feedback-form, create-help-centre, create-knowledge-base |
+| `develop` | project-design, delivery-pipeline, bug-solver-pipeline, create-feedback-form, create-help-centre, create-knowledge-base |
 | `test` | plan-tests-for-change, review-tests, manual-tests, test-run-report |
 | `usage` | usage-report |
 
