@@ -3,7 +3,7 @@
 ## Layout
 ```
 .claude-plugin/marketplace.json   marketplace "daganesh-skills": lists the plugins
-plugins/<family>/                 develop, test, usage
+plugins/<family>/                 develop, test, usage, modeling
   .claude-plugin/plugin.json      name, version, description
   skills/<skill>/                 one folder per skill (below)
 effort-estimator/                 standalone script, in no plugin
@@ -38,3 +38,5 @@ Relative links only, README to README for skill-to-skill, to a specific `referen
 
 ## Skills with a setup stage
 `test-triage` and `log-viewer` ship stdlib-only Python in `scripts/`, interview the user on first use, and save answers to `.agents/<skill>.json` (schema in `references/config-schema.md`). Keep scripts dependency-free.
+
+`character-modeler` is the exception on dependencies: `image_metrics.py` needs numpy (plus Pillow outside Blender) and `blender_scene.py` runs only inside Blender; its smoke test skips what is missing.

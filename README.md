@@ -34,6 +34,11 @@ Agents: start with [`.agents/README.md`](.agents/README.md), read a skill's `REA
 | [`test-triage`](plugins/test/skills/test-triage/README.md) | Setup interview connects your test command; then runs the cycle execute → monitor → triage → fix or escalate → re-run, with an issues table and dashboard. |
 | [`log-viewer`](plugins/test/skills/log-viewer/README.md) | Setup connects Docker, local files and processes; collects, aligns and parses logs, builds an error summary, call graph and a local HTML viewer. |
 
+**3D**
+| Skill | What it does |
+|---|---|
+| [`character-modeler`](plugins/modeling/skills/character-modeler/README.md) | Builds a textured 3D character in a connected Blender from front, side, back and top reference images, then renders it from the same angles, compares and fixes, round after round, until it matches or the iteration limit or budget runs out. |
+
 **Cost**
 | Skill | What it does |
 |---|---|
@@ -66,13 +71,14 @@ Third-party setup kits under `kits/`, each kept as received, with any code pulle
 
 ## Installing
 
-The repo is a Claude Code plugin marketplace (`daganesh-skills`) with three plugins:
+The repo is a Claude Code plugin marketplace (`daganesh-skills`) with four plugins:
 
 | Plugin | Skills |
 |---|---|
 | `develop` | project-design, delivery-pipeline, bug-solver-pipeline, create-feedback-form, create-help-centre, create-knowledge-base |
 | `test` | plan-tests-for-change, review-tests, manual-tests, test-run-report |
 | `usage` | usage-report |
+| `modeling` | character-modeler |
 
 In Claude Code:
 

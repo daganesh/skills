@@ -1,0 +1,21 @@
+{
+  "note": "US dollars per million tokens, [input, output]. Copied from the usage-report skill's table (prices as of 2026-06-24). A model missing here is reported as unpriced: add its rates from the official price list, do not guess.",
+  "cache_write_5m_mult": 1.25,
+  "cache_write_1h_mult": 2.0,
+  "cache_read_mult": 0.1,
+  "cache_read_mult_override": { "claude-fable-5-1": 0.025, "claude-mythos-5-1": 0.025 },
+  "models": {
+    "claude-fable-5-1": [10.0, 50.0],
+    "claude-mythos-5-1": [10.0, 50.0],
+    "claude-fable-5": [10.0, 50.0],
+    "claude-opus-5": [5.0, 25.0],
+    "claude-opus-4-8": [5.0, 25.0],
+    "claude-opus-4-7": [5.0, 25.0],
+    "claude-opus-4-6": [5.0, 25.0],
+    "claude-sonnet-5": [2.0, 10.0],
+    "claude-sonnet-5-5": [2.0, 10.0],
+    "claude-sonnet-4-6": [3.0, 15.0],
+    "claude-sonnet-4-5": [3.0, 15.0],
+    "claude-haiku-4-5": [1.0, 5.0]
+  }
+}

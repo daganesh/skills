@@ -1,0 +1,9 @@
+{
+  "name": "modeling",
+  "version": "0.1.0",
+  "description": "3D modeling in Blender: build a textured 3D character from reference images and refine it until its renders match them.",
+  "author": { "name": "daganesh" },
+  "homepage": "https://github.com/daganesh/skills",
+  "repository": "https://github.com/daganesh/skills",
+  "keywords": ["blender", "3d", "character", "modeling"]
+}
