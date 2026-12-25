@@ -40,8 +40,9 @@ With neither `max-iterations` nor `budget`, the loop runs until the character ma
 
 Scripts live in `scripts/` beside this file; the harness reports this folder's path when the skill is invoked (`<skill_dir>` below).
 
-- `scripts/image_metrics.py`: cuts the figure out of an image, measures a reference (`profile`), compares renders with references (`compare-all`). Needs numpy; runs in plain Python with Pillow, or inside Blender's Python with nothing extra.
+- `scripts/image_metrics.py`: cuts views out of a sheet (`crop`), cuts the figure out of its background, measures a reference (`profile`, `strip`), compares renders with references (`compare-all`: silhouette overlap, colour difference, pixel match). Needs numpy; runs in plain Python with Pillow, or inside Blender's Python with nothing extra.
 - `scripts/blender_scene.py`: Blender side. Scene setup with reference boards, orthographic renders from the reference angles, turntable, stats, save, export.
+- `scripts/blender_parts.py`: tested part builders (`ball`, `box`, `loft`, `limb`, `material`, `paint`, `paint_bands`), so a step file is mostly numbers.
 - `scripts/budget.py`: spend so far and whether another iteration fits.
 - `references/modeling-playbook.md`: how to build each stage in Blender, with code patterns.
 - `references/verification.md`: metrics, thresholds, the visual review and its prompt, how to turn findings into fixes.
@@ -65,11 +66,12 @@ Whichever mode: every piece of Blender code you run is first written to `iterati
 
 ### 2. Prepare the references
 
-1. Create the run folder (`references/run-files.md`) and copy each reference to `refs/<view>.<ext>` (`front`, `side`, `back`, `top`). If one sheet holds several views, crop each view into its own file. Look at every image yourself before going on.
+1. Create the run folder (`references/run-files.md`) and copy each reference to `refs/<view>.<ext>` (`front`, `side`, `back`, `top`). If one sheet holds several views, cut each out with `image_metrics.py crop sheet.jpg refs/<view>.png --box l,t,r,b` (`--erase` boxes for other views' parts and labels inside the box, `--remove-lines` for pale ruled guide lines, `--scale 2` for small sheets). Look at every image yourself before going on, and after profiling look at the cut-out (the figure against a flat colour) for each view: a guide line left in, a white sleeve lost to a white page or a filled gap between the legs will mislead every later comparison.
 2. Run `python3 <skill_dir>/scripts/image_metrics.py profile refs/<view>.png --out refs/<view>_profile.json` per view (or through Blender, see the script header).
 3. Check each profile and stop to ask the user only when a reference is unusable:
    - `touches_border: true`: the figure is cropped. Ask for a full image.
    - `cutout` is a colour and `figure_share_of_image` is near 0 or above 0.9: the background was not separable (busy or gradient). Retry with `--tolerance` 0.06 to 0.25; if still wrong, ask for a plain background or a transparent PNG.
+   - The views show different poses (a turnaround sheet often draws the arms differently in each view): model the front view's pose, record in `spec.md` which limbs differ in which view, and expect those views to stay well below the threshold. Report it as the reason; do not chase it.
    - Views disagree by more than 5% on height-normalised proportions (compare `profile` rows): hand-drawn sheets often do. Do not ask; record the conflict in `spec.md`, let the front view win for widths and heights and the side view for depths, and expect a lower ceiling on the other views.
 4. Start the clock: `python3 <skill_dir>/scripts/budget.py start --run-dir <run> [--budget ...] [--max-iterations N]`, then `status`. Run it from the Claude Code session's project directory, or pass `--cwd <that directory>`: if `status` shows `"transcripts_found": false` it cannot see the spend. A token budget counts every token including cache reads, which dominate: one iteration is typically several hundred thousand tokens, so size token budgets in millions. If it reports an unpriced model for a dollar budget, tell the user and switch to a token or time budget (or add the rates to `references/pricing.json` if the user supplies them).
 
@@ -90,14 +92,14 @@ Run `setup_scene(<run>, height)` (headless: `blender --background --python <skil
 
 ### 5. Build the first model
 
-Follow `references/modeling-playbook.md` in order: blockout from the profile measurements, then primary forms. Do not add materials or detail yet. Save as `iterations/01/model.blend`.
+Follow `references/modeling-playbook.md` in order: blockout from the profile measurements, then primary forms. Do not add detail yet. Build the character as one script that rebuilds every part from a parameters file (`build.py` plus `iterations/NN/params.json`, see the playbook): each later fix is then a changed number and a rerun, which is far cheaper than writing new modeling code every round. Save as `iterations/01/model.blend`.
 
 ### 6. The verify-and-fix loop
 
 Repeat for iteration `NN`, starting at 01:
 
 1. **Render**: `render_views("<run>/iterations/NN/renders")` gives one transparent orthographic PNG per reference view.
-2. **Measure**: `image_metrics.py compare-all --refs <run>/refs --renders <run>/iterations/NN/renders --out-dir <run>/iterations/NN/compare --quality <quality>`. This writes `summary.json` and a sheet per view: reference, render, overlay (red = missing from the model, blue = extra in the model).
+2. **Measure**: `image_metrics.py compare-all --refs <run>/refs --renders <run>/iterations/NN/renders --out-dir <run>/iterations/NN/compare --quality <quality>`. This writes `summary.json` and a sheet per view with four panels: reference, render, silhouette overlay (red = missing from the model, blue = extra in the model) and a per-pixel colour map (green = same, red = different colour, purple = only one of the two is there).
 3. **Review visually**: open every `<view>_compare.png` yourself, then get the independent review described in `references/verification.md` (a fresh subagent that sees only the images and the rubric, never your notes about what you changed). The numbers cannot see a wrong face or a missing belt; the review can.
 4. **Record**: append the iteration to `run.json` (scores, review findings, what was changed to get here) and run `budget.py lap --run-dir <run>`.
 5. **Decide**, in this order:
@@ -107,7 +109,7 @@ Repeat for iteration `NN`, starting at 01:
    - No iteration improved the best score by at least 1 point in the last 3, each with a different approach → **stalled**: go to step 7 and say what is blocking (usually references that contradict each other, or detail below what the views show).
    - With no limits set, at iteration 15 and every 10 after: show the user the current sheets and the trend and ask whether to continue.
    - Otherwise plan the next iteration.
-6. **Plan the fixes**: turn the measurements and findings into at most five concrete changes, ordered by the phase rules in `references/verification.md` (silhouette and proportions before forms, forms before colour, colour before texture detail). Each fix names the object, the place, the direction and the amount ("widen the shoulders by 4% of height on X", from the grid cells, not "improve the torso"). Write them to `iterations/NN+1/plan.md`.
+6. **Plan the fixes**: turn the measurements and findings into at most five concrete changes, ordered by the phase rules in `references/verification.md` (silhouette and proportions before forms, forms before colour, colour before texture detail). Take the direction of every shape fix from the overlay panel you looked at, not from memory of an earlier round. Each fix names the object, the place, the direction and the amount ("widen the shoulders by 4% of height on X", from the grid cells, not "improve the torso"). Write them to `iterations/NN+1/plan.md`.
 7. **Apply**: start `iterations/NN+1/` from the current model, run each fix as a step file, check `stats()` (feet still on Z=0, centred, nothing outside `Character`), save `iterations/NN+1/model.blend`, and go round again.
 
 Never skip the render-and-compare after a change, and never report a score you did not get from `summary.json`.
@@ -132,13 +134,14 @@ Never skip the render-and-compare after a change, and never report a score you d
 The skill is installed correctly when all of these hold (run from this skill's folder):
 
 1. `SKILL.md` exists and its front matter has `name: character-modeler` and a `description`.
-2. Every file it points to exists: `scripts/image_metrics.py`, `scripts/blender_scene.py`, `scripts/budget.py`, `references/modeling-playbook.md`, `references/verification.md`, `references/run-files.md`, `references/pricing.json`.
+2. Every file it points to exists: `scripts/image_metrics.py`, `scripts/blender_scene.py`, `scripts/blender_parts.py`, `scripts/budget.py`, `references/modeling-playbook.md`, `references/verification.md`, `references/run-files.md`, `references/pricing.json`.
 3. Smoke test passes (exit code 0):
 
 ```sh
 python3 scripts/image_metrics.py selftest
 python3 scripts/budget.py --help
 python3 -m py_compile scripts/blender_scene.py
+python3 -m py_compile scripts/blender_parts.py
 ```
 
 4. For a real run, also needed and not covered by the smoke test: a reachable Blender (MCP connection, `blender --version`, or `python3 -c "import bpy"`) that can render (see step 1 of the workflow). `image_metrics.py selftest` prints "skipped" when numpy or Pillow is missing; in that case run it through Blender: `blender --background --python scripts/image_metrics.py -- selftest`.

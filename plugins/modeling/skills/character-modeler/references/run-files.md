@@ -7,6 +7,7 @@ characters/<name>/
   run.json                 parameters, connection, iteration history, end reason
   budget.json              written by scripts/budget.py (clock, limits, a lap per iteration)
   spec.md                  the character spec (SKILL.md step 3)
+  build.py                 rebuilds the whole character from a params.json (playbook, "Build from parameters")
   refs/
     front.png side.png back.png top.png      one file per view, as supplied (cropped from a sheet if needed)
     <view>_profile.json                      from image_metrics.py profile
@@ -15,6 +16,7 @@ characters/<name>/
     00/model.blend                           the empty scene with reference boards
     01/
       plan.md                                the fixes this iteration applies (absent for 01)
+      params.json                            this iteration's numbers for build.py
       steps/01_blockout_torso.py ...         every Blender script run, in order
       model.blend                            saved with textures packed
       renders/<view>.png                     transparent orthographic renders

@@ -4,6 +4,17 @@ How to build the character in Blender through Python, stage by stage. The code b
 
 Scene conventions (set by `scripts/blender_scene.py`): Z up, metres, feet on Z=0, centred on X=0, facing -Y. The character's left is +X. All character objects are linked to the `Character` collection; `H` below is the character's height.
 
+## Build from parameters
+
+Load `scripts/blender_parts.py` (after `blender_scene.py`) and write the character once as `build.py` in the run folder: it clears the `Character` collection, reads `iterations/NN/params.json` (ring lists, limb paths, radii, centres, colours, all as fractions of `H`), builds every part with `ball`, `box`, `loft`, `limb`, paints them, saves and renders. An iteration is then a copy of the previous `params.json` with a few numbers changed, plus one run of `build.py` starting from `iterations/00/model.blend`. Add new part types to `build.py` only when a fix needs geometry the parameters cannot express. When the model outgrows parameters (sculpted face, projected textures), switch to step files that edit the saved `.blend`.
+
+Notes from testing these builders:
+
+- `loft(..., resample=N)` gives a smooth profile from a few measured rings. Avoid `smooth=` (Subdivision) on stacked or joined parts: it pulls each part's ends inwards, leaving gaps at the waist and pointed limb ends.
+- `paint_bands` colours whole faces, so stripes need faces finer than the bands: resample the loft to at least 3 rings per stripe.
+- `limb` takes a path of points, so it handles any arm or leg pose; give radii as `(across, front-to-back)` pairs where a limb is not round.
+- Keep the head's top at exactly `H` and the soles at 0 after every change: the comparison scales by height, so a head that shrinks by 1% misaligns everything below it.
+
 ## Rules for every script
 
 - Work through data (`obj.data.vertices`, `bmesh`, modifiers), not through `bpy.ops` with a 3D-view context: operators that need a viewport fail in headless mode. Where an operator is unavoidable, use `with bpy.context.temp_override(...)`.

@@ -9,7 +9,7 @@ Builds a textured 3D character in Blender from reference images (front, side, ba
 - **Options per run:** `max-iterations`, `budget` (`15usd`, `3Mtok`, `90min`), `quality` (`draft`, `standard`, `high`), `height`, `style`, `export`. With no limit it runs until matched or stalled.
 - **Writes:** `characters/<name>/` with references, a model, renders and comparison per iteration, and `final/` (`.blend`, export, turntable, report).
 - **Not for:** rigging, animation, or making the reference images.
-- **Key files:** [`SKILL.md`](SKILL.md) · [`references/modeling-playbook.md`](references/modeling-playbook.md) · [`references/verification.md`](references/verification.md) · [`references/run-files.md`](references/run-files.md) · [`scripts/`](scripts) (`image_metrics.py`, `blender_scene.py`, `budget.py`)
-- **Status:** tested headless on Blender 5.3 with a simple test character (profile, scene setup, blockout, three verify-and-fix rounds to a pass, flat render, turntable, glb/fbx/obj export). Not yet run: the live MCP mode, texture projection, and a real hand-drawn character.
+- **Key files:** [`SKILL.md`](SKILL.md) · [`references/modeling-playbook.md`](references/modeling-playbook.md) · [`references/verification.md`](references/verification.md) · [`references/run-files.md`](references/run-files.md) · [`scripts/`](scripts) (`image_metrics.py`, `blender_scene.py`, `blender_parts.py`, `budget.py`)
+- **Status:** tested headless on Blender 5.3. A simple flat-colour test character reached a pass in three rounds. A real hand-drawn turnaround sheet reached a recognisable blockout in six rounds (silhouette 0.81 front, 0.82 side, 0.65 back), below the `draft` gates. Not yet run: the live MCP mode, texture projection, face and hand detail.
 
 Up: [skills index](../../../../README.md)

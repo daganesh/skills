@@ -4,12 +4,19 @@ Each iteration is judged twice: by numbers (`scripts/image_metrics.py`) and by a
 
 ## What the numbers mean
 
-`compare-all` cuts the figure out of each reference and render, crops both to the figure, scales each so its larger side is 256 px, centres them on one canvas and reports per view:
+`compare-all` runs three kinds of comparison on the same aligned pair of 2D images, all in a script so no model time is spent looking at pixels:
+
+1. **Silhouette** (`iou`): do the two outlines cover the same area.
+2. **Colour** (`delta_e`): where both figures are, how far apart are the colours on average.
+3. **Pixels** (`pixel_match`): the share of all figure pixels where both figures are present and the colour agrees. It falls for outline errors and for colour errors alike, so it is the strictest single number.
+
+Alignment: each figure is cut out and cropped to its own bounding box. Front, side and back views are scaled to the same height (256 px) and the render is slid sideways to the position of best overlap, so one arm drawn in a different pose does not shift the whole body. The top view is scaled by its larger side and centred. Reported per view:
 
 | Field | Meaning | Reading it |
 |---|---|---|
 | `iou` | Silhouette overlap: shared area / combined area, 0 to 1 | Proportions and outline. 0.75 is a rough blockout, 0.90 a close match, above 0.95 is rare for hand-drawn references. |
 | `delta_e` | Mean colour difference (CIE76, lightly blurred) where both figures overlap | Under 10 looks the same at a glance, 20 is visibly off, 40+ is a different colour or an unpainted surface. |
+| `pixel_match` | Share of the pixels of either figure that are covered by both with a colour difference under 20 | 0.9 on clean flat-colour art; hand-drawn shading and line work keep it lower even for a good model. |
 | `score` | `100 * (0.65 * iou + 0.35 * max(0, 1 - delta_e / 50))` | For trend and for choosing the best iteration only. Gates use `iou` and `delta_e` directly. |
 | `orientation_used` | Which flip or rotation of the render matched best (side: either facing; top: any of 8) | If the side reads `mirrored`, the reference shows the other side: fine for a symmetric character; for an asymmetric one, build the asymmetry on the side the reference shows. |
 | `worst_shape_cells` | The 5 cells of an 8 x 4 grid (row 1 = top, column 1 = left) with the lowest overlap, each with `missing` and `extra` | `missing` high: the model is too small or lacks a part there. `extra` high: too big, or a part that should not be there. Both high: right size, wrong place. |
@@ -17,15 +24,15 @@ Each iteration is judged twice: by numbers (`scripts/image_metrics.py`) and by a
 
 `overall_score` weights the views front 0.35, side 0.30, back 0.20, top 0.15 (renormalised over the views present).
 
-Because each image is scaled to its own bounding box, the numbers ignore absolute size and framing but are sensitive to anything that changes the box: a stray vertex, a prop sticking out, or a missing hat shifts everything. When one view's `iou` is far below the others, look at the overlay for a box-changing difference first.
+Because each image is scaled to its own height, the numbers ignore absolute size and framing but are sensitive to anything that changes the height: a stray vertex above the head, a missing hat, feet that do not reach the ground. When one view's `iou` is far below the others, look at the overlay for a height-changing difference first, then for a limb in a different pose.
 
 ## Thresholds
 
-| Quality | Minimum `iou` per view | Maximum `delta_e` per view |
-|---|---|---|
-| `draft` | 0.80 | 25 |
-| `standard` | 0.88 | 18 |
-| `high` | 0.93 | 12 |
+| Quality | Minimum `iou` per view | Maximum `delta_e` per view | Minimum `pixel_match` per view |
+|---|---|---|---|
+| `draft` | 0.80 | 25 | 0.55 |
+| `standard` | 0.88 | 18 | 0.70 |
+| `high` | 0.93 | 12 | 0.82 |
 
 The top view is held to an `iou` 0.08 lower. These are starting values that have not been tuned on real runs: if references contradict each other (recorded in `spec.md`), lower the affected view's bar to what the contradiction allows, write the new value and the reason into `run.json`, and tell the user in the report. Do not lower a threshold just because the run is slow.
 
@@ -38,7 +45,7 @@ Work in this order; a phase's work starts only when the previous gate passes, an
 | `blockout` | Proportions, pose, placement of every part | `iou` at least 0.80 on front and side; the review has no "part missing" or "pose wrong" finding |
 | `forms` | Real geometry: silhouette curves, face, hands, hair, garments, accessories | `shape_passed` in `summary.json`; no major shape finding |
 | `colour` | Materials and base colours per part | `colour_passed`; no major colour finding |
-| `detail` | Painted or projected textures, patterns, small features, shading style | `passed`, and the review has no major or moderate finding |
+| `detail` | Painted or projected textures, patterns, small features, shading style | `passed` (shape, colour and `pixel_passed`), and the review has no major or moderate finding |
 
 A later iteration may drop back a phase (a shape fix found during `colour`): do the shape fix first, alone, and re-verify.
 
@@ -83,6 +90,14 @@ Typical readings:
 ## A pass on the numbers is not a match
 
 In the skill's own test run, a simple character passed every `standard` threshold (silhouette 0.91 to 0.96, colour difference 6 to 9) while the front view still showed a hairline that left the forehead bare and the shirt poking through the trousers. Both are interior differences that silhouettes and averaged colour barely register. This is why the `detail` gate needs the review, and why "matched" is never declared from `summary.json` alone.
+
+## What a hand-drawn sheet did in testing
+
+A real turnaround sheet (front, side, back; arms posed differently in each view; white shirt on a white page; ruled guide lines) reached front 0.81, side 0.82, back 0.65 silhouette overlap and 0.50 to 0.62 pixel match after six rounds of part-level modeling: a recognisable blockout, below every `draft` gate. Lessons that are now rules above:
+
+- The back view could not pass: its arms are drawn in another pose than the front's, and its cut-out filled the gap between the legs. Record such views in `spec.md` and report their ceiling instead of chasing it.
+- One round went backwards because fix directions were taken from an older overlay. Reread the current overlay for every shape fix.
+- Sampling the reference (`image_metrics.py strip`) found that the vest ended 0.065 of the height higher than assumed, which no silhouette number showed. Sample garment boundaries and stripes before building them.
 
 ## What the verification cannot tell
 
