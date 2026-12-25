@@ -15,6 +15,7 @@
 | [test-triage](../../plugins/test/skills/test-triage/README.md) | debugging | run tests, triage failures, fix or escalate, re-run |
 | [log-viewer](../../plugins/test/skills/log-viewer/README.md) | debugging | collect and view logs across services |
 | [usage-report](../../plugins/usage/skills/usage-report/README.md) | cost | spend and hours per project |
+| [character-modeler](../../plugins/modeling/skills/character-modeler/README.md) | 3D | reference images → textured Blender character, render / compare / fix loop with iteration and budget limits |
 | [effort-estimator](../../effort-estimator/README.md) | cost | forecast cost/time (script, not a skill) |
 
 ## Typical chains
@@ -22,6 +23,7 @@
 - Onboard a repo: `create-knowledge-base` → creates `testing.md` that the testing skills read.
 - Test lifecycle: `plan-tests-for-change` (new manual entries) → `manual-tests` ← `review-tests` (retire automated ones); `test-run-report` records runs and lists manual tests due.
 - Budget: `effort-estimator` before, `usage-report` after.
+- 3D character: `character-modeler` stands alone (needs a connected Blender; its own `budget.py` enforces the run's budget, `usage-report` shows the spend afterwards).
 - Open bugs: `bug-solver-pipeline` (its root-cause agent can use `log-viewer` and `test-triage`); new work from a task list goes to `delivery-pipeline` instead.
 - Failing tests: `test-triage` (use `log-viewer` when a failure needs logs from the running services); `test-run-report` records the run afterwards.
 - Both `test-triage` and `log-viewer` have a setup stage that saves config to `.agents/<skill>.json` in the target repo.

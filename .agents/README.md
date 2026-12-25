@@ -22,10 +22,12 @@ Ready-made code to copy into another app, under `components/<name>/` with its ow
 ## Kits
 Kits under `kits/<name>/`, each with a README (not part of any plugin, no version bump, not MIT): [job-hunt](../kits/job-hunt/README.md) (third-party), [startup-due-diligence](../kits/startup-due-diligence/README.md). The original PDF is kept; `skill/` holds its five skill files as plain files with fixes (self-tests: `python3 scan.py --selftest`, `python3 render.py --selftest`).
 
+`character-modeler` (plugin `modeling`) drives Blender: its `blender_scene.py` and the playbook's code patterns have not been run against Blender yet; `image_metrics.py selftest` and `budget.py` are tested.
+
 Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 
 ## Skill folders
-Under `plugins/<family>/skills/` (families: develop, test, usage; manifests in [conventions](knowledge/conventions.md)). Each has a short `README.md` (purpose, when to use, links) and a `SKILL.md` (full instructions). Index: [../README.md](../README.md).
+Under `plugins/<family>/skills/` (families: develop, test, usage, modeling; manifests in [conventions](knowledge/conventions.md)). Each has a short `README.md` (purpose, when to use, links) and a `SKILL.md` (full instructions). Index: [../README.md](../README.md).
 
 ## Keeping knowledge up to date
 When you add, rename, split or remove a skill, or change what it reads or writes, update in the same change: its `README.md`, the root [README](../README.md) table, [skill-map](knowledge/skill-map.md), [testing-skills](knowledge/testing-skills.md) if it is test-related, and bump the `version` in that plugin's `plugin.json` (see [versioning](knowledge/versioning.md)).

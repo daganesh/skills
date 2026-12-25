@@ -1,6 +1,6 @@
 {
   "name": "daganesh-skills",
-  "description": "Claude Code skills for designing, delivering and testing software, and for tracking usage.",
+  "description": "Claude Code skills for designing, delivering and testing software, for tracking usage, and for 3D modeling in Blender.",
   "owner": { "name": "daganesh", "url": "https://github.com/daganesh" },
   "plugins": [
     {
@@ -20,6 +20,12 @@
       "source": "./plugins/usage",
       "description": "usage-report",
       "category": "productivity"
+    },
+    {
+      "name": "modeling",
+      "source": "./plugins/modeling",
+      "description": "character-modeler",
+      "category": "design"
     }
   ]
 }
