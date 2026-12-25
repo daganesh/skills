@@ -54,7 +54,9 @@ Scripts live in `scripts/` beside this file; the harness reports this folder's p
 Use the first that works, and record which in `run.json`:
 
 1. **Live session**: a Blender MCP server is connected (look for tools whose name contains `blender`; the common server offers "execute Blender Python code", "get scene info" and "viewport screenshot"). The user watches the model take shape. Load the helpers once with `exec(open("<skill_dir>/scripts/blender_scene.py").read())`. Paths are on the machine Blender runs on: if that is not this machine, copy the scripts and references there first.
-2. **Headless**: a `blender` binary is on the path (`blender --version`). Every step is a Python file run with `blender --background <model.blend> --python <step.py>`, ending with a save.
+2. **Headless**: a `blender` binary is on the path (`blender --version`). Every step is a Python file run with `blender --background <model.blend> --python <step.py>`, ending with a save. A step file loads the helpers with the same `exec(open(...).read())` line.
+   - No binary but Python available: `pip install bpy` gives Blender as a Python module (the wheel must match the Python version). Open the model with `bpy.ops.wm.open_mainfile(filepath=...)` at the top of each step and run the step with that Python.
+   - Rendering needs OpenGL or Vulkan even headless. On a machine with no GPU, install software rendering first (Debian/Ubuntu: `apt-get install libegl1 libgl1-mesa-dri libgles2`); "Couldn't open libEGL.so.1" or an empty render folder means it is missing. Software rendering takes around 15 to 20 seconds per view, so about a minute per iteration for four views.
 3. **Neither**: stop. Tell the user to connect Blender (install the Blender MCP add-on and server, or install Blender for headless use) and do not attempt the model another way.
 
 Check the version (`bpy.app.version_string`) and note it: operator and engine names differ between versions, so on an `AttributeError` or `TypeError` from `bpy`, look the name up for that version instead of retrying variations.
@@ -69,7 +71,7 @@ Whichever mode: every piece of Blender code you run is first written to `iterati
    - `touches_border: true`: the figure is cropped. Ask for a full image.
    - `cutout` is a colour and `figure_share_of_image` is near 0 or above 0.9: the background was not separable (busy or gradient). Retry with `--tolerance` 0.06 to 0.25; if still wrong, ask for a plain background or a transparent PNG.
    - Views disagree by more than 5% on height-normalised proportions (compare `profile` rows): hand-drawn sheets often do. Do not ask; record the conflict in `spec.md`, let the front view win for widths and heights and the side view for depths, and expect a lower ceiling on the other views.
-4. Start the clock: `python3 <skill_dir>/scripts/budget.py start --run-dir <run> [--budget ...] [--max-iterations N]`, then `status`. If it reports an unpriced model for a dollar budget, tell the user and switch to a token or time budget (or add the rates to `references/pricing.json` if the user supplies them).
+4. Start the clock: `python3 <skill_dir>/scripts/budget.py start --run-dir <run> [--budget ...] [--max-iterations N]`, then `status`. Run it from the Claude Code session's project directory, or pass `--cwd <that directory>`: if `status` shows `"transcripts_found": false` it cannot see the spend. A token budget counts every token including cache reads, which dominate: one iteration is typically several hundred thousand tokens, so size token budgets in millions. If it reports an unpriced model for a dollar budget, tell the user and switch to a token or time budget (or add the rates to `references/pricing.json` if the user supplies them).
 
 ### 3. Write the character spec
 
@@ -139,6 +141,6 @@ python3 scripts/budget.py --help
 python3 -m py_compile scripts/blender_scene.py
 ```
 
-4. For a real run, also needed and not covered by the smoke test: a reachable Blender (MCP connection, or `blender --version` works). `image_metrics.py selftest` prints "skipped" when numpy or Pillow is missing; in that case run it through Blender: `blender --background --python scripts/image_metrics.py -- selftest`.
+4. For a real run, also needed and not covered by the smoke test: a reachable Blender (MCP connection, `blender --version`, or `python3 -c "import bpy"`) that can render (see step 1 of the workflow). `image_metrics.py selftest` prints "skipped" when numpy or Pillow is missing; in that case run it through Blender: `blender --background --python scripts/image_metrics.py -- selftest`.
 
 Report which checks passed and which failed. Automated version: `python3 verify-install.py` in the skills repo root.

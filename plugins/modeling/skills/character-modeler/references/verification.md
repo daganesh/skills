@@ -80,6 +80,10 @@ Typical readings:
 | Review: "face is wrong", `iou` fine | Interior features, invisible to silhouettes | `detail` phase: project or paint the face from the front reference |
 | Score oscillates between two iterations | Front and side references contradict each other | Record in `spec.md`, pick the front view, lower the side bar with a reason |
 
+## A pass on the numbers is not a match
+
+In the skill's own test run, a simple character passed every `standard` threshold (silhouette 0.91 to 0.96, colour difference 6 to 9) while the front view still showed a hairline that left the forehead bare and the shirt poking through the trousers. Both are interior differences that silhouettes and averaged colour barely register. This is why the `detail` gate needs the review, and why "matched" is never declared from `summary.json` alone.
+
 ## What the verification cannot tell
 
 Say these in the report rather than implying coverage: surfaces no reference shows (soles, under the arms, the back if no back view) are unverified; depth between the views is interpolated; topology quality, UV layout and suitability for rigging are not measured; colour is compared under flat lighting, not in a lit scene.

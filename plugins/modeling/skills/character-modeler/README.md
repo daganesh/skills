@@ -10,6 +10,6 @@ Builds a textured 3D character in Blender from reference images (front, side, ba
 - **Writes:** `characters/<name>/` with references, a model, renders and comparison per iteration, and `final/` (`.blend`, export, turntable, report).
 - **Not for:** rigging, animation, or making the reference images.
 - **Key files:** [`SKILL.md`](SKILL.md) · [`references/modeling-playbook.md`](references/modeling-playbook.md) · [`references/verification.md`](references/verification.md) · [`references/run-files.md`](references/run-files.md) · [`scripts/`](scripts) (`image_metrics.py`, `blender_scene.py`, `budget.py`)
-- **Status:** the comparison and budget scripts are tested; `blender_scene.py` and the playbook's code patterns have not yet been run against Blender.
+- **Status:** tested headless on Blender 5.3 with a simple test character (profile, scene setup, blockout, three verify-and-fix rounds to a pass, flat render, turntable, glb/fbx/obj export). Not yet run: the live MCP mode, texture projection, and a real hand-drawn character.
 
 Up: [skills index](../../../../README.md)

@@ -35,9 +35,17 @@ def parse_budget(text):
     raise SystemExit("cannot read budget %r: use e.g. 15usd, 3Mtok, 90min or 2h" % text)
 
 def transcript_dirs(cwd):
+    """Transcript folder of the Claude Code session: for the project directory if the harness
+    names it, else for cwd or the nearest parent that has one (a command may run from a subfolder)."""
     root = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude")) / "projects"
-    enc = re.sub(r"[^A-Za-z0-9]", "-", str(cwd))
-    return [d for d in (root / enc,) if d.is_dir()]
+    here = Path(cwd)
+    tried = [os.environ.get("CLAUDE_PROJECT_DIR"), here, *here.parents]
+    for c in tried:
+        if c and str(c) != "/":
+            d = root / re.sub(r"[^A-Za-z0-9]", "-", str(c))
+            if d.is_dir():
+                return [d]
+    return []
 
 def spend_since(start_ts, cwd):
     """Token totals per model for assistant messages after start_ts (one count per message id)."""
@@ -97,7 +105,7 @@ def cost(per_model):
 def measure(state):
     per_model = spend_since(state["start_ts"], state["cwd"])
     usd, unpriced = cost(per_model)
-    return {"usd": round(usd, 4), "unpriced_models": unpriced,
+    return {"usd": round(usd, 4), "unpriced_models": unpriced, "transcripts_found": bool(transcript_dirs(state["cwd"])),
             "tokens": int(sum(sum(b.values()) for b in per_model.values())),
             "minutes": round((time.time() - state["start_ts"]) / 60.0, 1)}
 
@@ -111,6 +119,11 @@ def status(state):
     budget = state.get("budget")
     if budget:
         kind, amount = budget
+        if kind in ("usd", "tokens") and not now["transcripts_found"]:
+            # Reading zero spend as "plenty left" would let the run overshoot its budget.
+            out["continue"] = False
+            out["reasons"].append("no Claude Code transcripts found for %s: pass --cwd <the session's project directory> to start, or use a time budget"
+                                  % state["cwd"])
         if kind == "usd" and now["unpriced_models"]:
             # No price for the model in use: a dollar figure would be an undercount.
             out["continue"] = False
@@ -145,6 +158,7 @@ def main():
             state = json.loads(path.read_text())
             if a.budget: state["budget"] = parse_budget(a.budget)
             if a.max_iterations is not None: state["max_iterations"] = a.max_iterations
+            if "--cwd" in sys.argv: state["cwd"] = os.path.abspath(a.cwd)
         else:
             state = {"start_ts": time.time(), "started": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                      "cwd": os.path.abspath(a.cwd), "budget": parse_budget(a.budget), "max_iterations": a.max_iterations, "laps": []}

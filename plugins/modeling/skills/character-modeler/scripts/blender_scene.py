@@ -26,7 +26,7 @@ CAMERAS = {
     "front": ((90, 0, 0), (0, -1, 0)),
     "back":  ((90, 0, 180), (0, 1, 0)),
     "side":  ((90, 0, 90), (1, 0, 0)),      # the character's left side, seen from +X
-    "top":   ((0, 0, 0), (0, 0, 1)),        # head towards the top of the picture is +Y
+    "top":   ((0, 0, 0), (0, 0, 1)),        # the character faces the bottom of the picture
 }
 
 def collection(name):
@@ -105,6 +105,7 @@ def setup_scene(run_dir, height=1.8, clear=True):
     return {"height_m": height, "boards": [o.name for o in refs.objects]}
 
 def _set_engine(scene, mode):
+    scene.view_settings.view_transform = "Standard"      # Blender's default (AgX/Filmic) desaturates the colours
     if mode == "flat":
         scene.render.engine = "BLENDER_WORKBENCH"
         scene.display.shading.light = "FLAT"
@@ -142,7 +143,6 @@ def render_views(out_dir, views=("front", "side", "back", "top"), resolution=102
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
-    scene.view_settings.view_transform = "Standard"
     lamps_hidden = [o for o in scene.objects if o.type == "LIGHT" and not o.hide_render]
     for lamp in lamps_hidden:
         lamp.hide_render = True
@@ -257,5 +257,12 @@ def _cli(argv):
         out = export_model(a.out)
     print("CM_RESULT " + json.dumps(out))
 
-if __name__ == "__main__" and "--" in sys.argv:
+def _run_as_script():
+    """True only when Blender was started with `--python blender_scene.py`, not when a step
+    file loads these helpers with exec() (it shares __name__ and may have its own "--" arguments)."""
+    if __name__ != "__main__" or "--" not in sys.argv or "--python" not in sys.argv:
+        return False
+    return os.path.basename(sys.argv[sys.argv.index("--python") + 1]) == "blender_scene.py"
+
+if _run_as_script():
     _cli(sys.argv[sys.argv.index("--") + 1:])

@@ -1,6 +1,6 @@
 # Modeling playbook
 
-How to build the character in Blender through Python, stage by stage. The code blocks are patterns to adapt, written for Blender 4.x; they have not been run as-is, so on a `bpy` error check the operator or property name for the installed version before changing the approach.
+How to build the character in Blender through Python, stage by stage. The code blocks are patterns to adapt. The loft and material patterns were run on Blender 5.3 (headless); the texture projection in stage 4 is described but has not been run. On a `bpy` error, check the operator or property name for the installed version before changing the approach. Blender 5.x warns that `Material.use_nodes` is deprecated (materials have nodes by default there): harmless, drop the line when it becomes an error.
 
 Scene conventions (set by `scripts/blender_scene.py`): Z up, metres, feet on Z=0, centred on X=0, facing -Y. The character's left is +X. All character objects are linked to the `Character` collection; `H` below is the character's height.
 
