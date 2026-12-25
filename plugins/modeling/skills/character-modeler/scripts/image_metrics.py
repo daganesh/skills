@@ -385,7 +385,7 @@ def compare(ref_path, render_path, view="front", out_dir=None, tol=0.12):
         heat[either & ~both] = (0.75, 0.2, 0.9)   # purple: only one of the two figures is there
         sheet = np.concatenate([left, gap, mid, gap, over, gap, heat], axis=1)
         res["sheet"] = os.path.abspath(os.path.join(out_dir, view + "_compare.png"))
-        save(res["sheet"], sheet)
+        save(res["sheet"], sheet.repeat(2, axis=0).repeat(2, axis=1))    # doubled: small overlays get misread
         with open(os.path.join(out_dir, view + ".json"), "w") as f:
             json.dump(res, f, indent=1)
     return res

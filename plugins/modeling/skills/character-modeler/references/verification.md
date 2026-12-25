@@ -93,10 +93,12 @@ In the skill's own test run, a simple character passed every `standard` threshol
 
 ## What a hand-drawn sheet did in testing
 
-A real turnaround sheet (front, side, back; arms posed differently in each view; white shirt on a white page; ruled guide lines) reached front 0.81, side 0.82, back 0.65 silhouette overlap and 0.50 to 0.62 pixel match after six rounds of part-level modeling: a recognisable blockout, below every `draft` gate. Lessons that are now rules above:
+A real turnaround sheet (front, side, back; arms posed differently in each view; white shirt on a white page; ruled guide lines) reached front 0.81, side 0.82, back 0.65 silhouette overlap and 0.50 to 0.62 pixel match after six rounds of part-level modeling: a recognisable blockout, below every `draft` gate. Four more rounds added a face, glasses and joined limbs, which a viewer notices at once, but moved the overall score only from 72.9 to 73.3 before it stalled: the front crept up to 0.83 while the side swung between 0.78 and 0.82. Lessons that are now rules above, and limits still open:
 
 - The back view could not pass: its arms are drawn in another pose than the front's, and its cut-out filled the gap between the legs. Record such views in `spec.md` and report their ceiling instead of chasing it.
 - One round went backwards because fix directions were taken from an older overlay. Reread the current overlay for every shape fix.
+- The side view oscillated because the comparison slides the render to the best overlap: when the head is too far forward relative to the body, the overlay can equally read as the body being too far back, and correcting the wrong one undoes the previous round. Before a depth fix, decide which part is the anchor (the feet on the ground are the safest) and move the others relative to it.
+- Small features (face, glasses, bow tie) barely change `iou`, `delta_e` or `pixel_match`. Past a blockout, the numbers stop separating a better model from a worse one, and nudging parameters stalls: at that point the gain has to come from the modeling method (one joined mesh, sculpted forms, projected textures), not more rounds.
 - Sampling the reference (`image_metrics.py strip`) found that the vest ended 0.065 of the height higher than assumed, which no silhouette number showed. Sample garment boundaries and stripes before building them.
 
 ## What the verification cannot tell
