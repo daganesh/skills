@@ -15,6 +15,45 @@ Notes from testing these builders:
 - `limb` takes a path of points, so it handles any arm or leg pose; give radii as `(across, front-to-back)` pairs where a limb is not round.
 - Keep the head's top at exactly `H` and the soles at 0 after every change: the comparison scales by height, so a head that shrinks by 1% misaligns everything below it.
 
+## Joined mesh, coarse to fine
+
+The main route once the parts blockout is roughly right. Load `scripts/blender_fit.py` after `blender_scene.py` and set `FIT_SCRIPTS = "<skill_dir>/scripts"`. The idea: large polygons first, so big corrections move whole regions; then break them into smaller ones for finer corrections; rejoin into a clean even mesh when the sculpting has stretched it; break again.
+
+```python
+H = 1.7
+body = join_remesh(0.02 * H, drop=("rim", "pupil", "brow"))      # parts -> one coarse mesh (about 3k polygons)
+reg = fit_silhouettes(body, RUN, iterations=12, max_step=0.03, falloff=3, height=H)
+body = subdivide(body)                                           # break: 4x the polygons
+reg = fit_silhouettes(body, RUN, iterations=8, max_step=0.015, falloff=5, registration=reg, height=H)
+body = join_remesh(0.008 * H)                                    # rejoin: even polygons, self-intersections gone
+reg = fit_silhouettes(body, RUN, iterations=8, max_step=0.01, falloff=6, registration=reg, height=H)
+body = subdivide(body)                                           # break again: enough vertices to carry colour
+reg = fit_silhouettes(body, RUN, iterations=4, max_step=0.005, falloff=8, relax=0.1, registration=reg, height=H)
+reg = project_colours(body, RUN, registration=reg, exclude={"side": [(0.27, 0.19, 0.60, 0.60)]})
+```
+
+What each call does:
+
+- `join_remesh(voxel, drop=...)`: fuses everything in `Character` into one watertight mesh with polygons about `voxel` across. Drop small parts the drawings will paint instead (glasses rims, pupils, brows): at a coarse voxel they become blobs. A part thinner than about two voxels (a wrist, a finger) can vanish: thicken it in the blockout or use a smaller first voxel.
+- `fit_silhouettes`: for each fitted view, finds the vertices on the mesh's outline, moves those outside the reference outline in towards it and pushes those inside it out along their normals, and lets neighbours follow over `falloff` edge-hops, then relaxes the surface slightly. `max_step` (fraction of height) and `falloff` shrink as polygons get smaller. Pass the returned `registration` to every later call: it pins where the reference sits, so the mesh moves to the drawing and not the other way round.
+- `project_colours`: each vertex takes its colour from the one view it faces best, if that drawing covers it and nothing blocks the line of sight; uncovered vertices are filled from neighbours. The result is a vertex-colour attribute wired into the material; it renders in the comparison views and exports to glTF as `COLOR_0`.
+
+Settings that matter:
+
+- `views=("front", "side")`: fit only views whose pose agrees with the front view. A view drawn in another pose (the back view of a relaxed turnaround) is left out of fitting; it is still used for paint, and where it does not cover a vertex the opposite view is used.
+- `side_slab` (default 0.11 of height): in the side view only vertices near the centre plane move, so arms held out sideways are not squashed onto the side outline.
+- `exclude={view: [boxes]}`: areas of a drawing not to paint from, in fractions of that drawing's figure box. Use it where a view draws a limb over the body in a pose the model does not have. Expect that view's own pixel score to drop: the drawing has the limb there and the model, correctly, does not.
+
+Limits seen in testing (say them in the report):
+
+- Only outlines constrain the shape. Depth inside the outline (how far a nose or belly comes forward as seen from the front) comes from the other view and from the blockout; interior relief the outlines do not show is not recovered.
+- A feature narrow in one view and long in the other becomes a spike or a fin (a nose seen from three-quarters). Fix it by hand or give the blockout a better-shaped part.
+- From three-quarter angles the paint shows seams and doubling where the front and side drawings meet (a second face on the side of the head). Pure projection cannot avoid this; it needs hand painting or a UV texture blended across the seam.
+- Colour detail is limited by vertex density (about 80k vertices in the schedule above) and by the drawing's resolution; drawn outlines and shading are baked in.
+- Limbs that lie against the body in the drawing fuse to it.
+
+The manual stages below remain for the blockout (stage 1) and for work the automatic route cannot do.
+
 ## Rules for every script
 
 - Work through data (`obj.data.vertices`, `bmesh`, modifiers), not through `bpy.ops` with a 3D-view context: operators that need a viewport fail in headless mode. Where an operator is unavoidable, use `with bpy.context.temp_override(...)`.

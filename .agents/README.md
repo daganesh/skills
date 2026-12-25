@@ -22,7 +22,7 @@ Ready-made code to copy into another app, under `components/<name>/` with its ow
 ## Kits
 Kits under `kits/<name>/`, each with a README (not part of any plugin, no version bump, not MIT): [job-hunt](../kits/job-hunt/README.md) (third-party), [startup-due-diligence](../kits/startup-due-diligence/README.md). The original PDF is kept; `skill/` holds its five skill files as plain files with fixes (self-tests: `python3 scan.py --selftest`, `python3 render.py --selftest`).
 
-`character-modeler` (plugin `modeling`) drives Blender: tested headless on Blender 5.3 (`pip install bpy` plus `libegl1 libgl1-mesa-dri libgles2` for software rendering) on a synthetic character (passes) and one hand-drawn sheet (blockout level only); its live MCP mode, texture projection and face or hand detail have not been run. Test reference art is third-party and is not committed.
+`character-modeler` (plugin `modeling`) drives Blender: tested headless on Blender 5.3 (`pip install bpy` plus `libegl1 libgl1-mesa-dri libgles2` for software rendering) on a synthetic character (passes) and one hand-drawn sheet (overall 85 with the joined-mesh route in `blender_fit.py`; front and side pass `standard`, the back view cannot); its live MCP mode and UV-baked textures have not been run. Test reference art is third-party and is not committed.
 
 Scripts: [`usage-report/scripts/usage_report.py`](../plugins/usage/skills/usage-report/scripts/usage_report.py) and [`effort-estimator/`](../effort-estimator/README.md) (`estimate.py`, `analyze.py`).
 

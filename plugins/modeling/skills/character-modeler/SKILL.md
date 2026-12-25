@@ -43,6 +43,7 @@ Scripts live in `scripts/` beside this file; the harness reports this folder's p
 - `scripts/image_metrics.py`: cuts views out of a sheet (`crop`), cuts the figure out of its background, measures a reference (`profile`, `strip`), compares renders with references (`compare-all`: silhouette overlap, colour difference, pixel match). Needs numpy; runs in plain Python with Pillow, or inside Blender's Python with nothing extra.
 - `scripts/blender_scene.py`: Blender side. Scene setup with reference boards, orthographic renders from the reference angles, turntable, stats, save, export.
 - `scripts/blender_parts.py`: tested part builders (`ball`, `box`, `loft`, `limb`, `material`, `paint`, `paint_bands`), so a step file is mostly numbers.
+- `scripts/blender_fit.py`: the main modeling route. Fuses the parts into one mesh (`join_remesh`), sculpts it onto the reference outlines coarse to fine (`fit_silhouettes`, `subdivide`), and paints it from the drawings (`project_colours`).
 - `scripts/budget.py`: spend so far and whether another iteration fits.
 - `references/modeling-playbook.md`: how to build each stage in Blender, with code patterns.
 - `references/verification.md`: metrics, thresholds, the visual review and its prompt, how to turn findings into fixes.
@@ -92,7 +93,12 @@ Run `setup_scene(<run>, height)` (headless: `blender --background --python <skil
 
 ### 5. Build the first model
 
-Follow `references/modeling-playbook.md` in order: blockout from the profile measurements, then primary forms. Do not add detail yet. Build the character as one script that rebuilds every part from a parameters file (`build.py` plus `iterations/NN/params.json`, see the playbook): each later fix is then a changed number and a rerun, which is far cheaper than writing new modeling code every round. Save as `iterations/01/model.blend`.
+Two stages, both in `references/modeling-playbook.md`:
+
+1. **Blockout from parts**: every part in the spec as a simple shape from the profile measurements, in the front view's pose, roughly in place. It only has to be about right (silhouette overlap around 0.75 to 0.80 on front and side): one to three rounds. Do not polish it by hand; the next stage does that better and cheaper.
+2. **Joined mesh, coarse to fine** (`scripts/blender_fit.py`): fuse the parts into one coarse mesh, sculpt it onto the reference outlines, break it into smaller polygons and sculpt again, rejoin it into a clean even mesh, break it again, then paint it from the drawings. One run takes seconds plus the renders, and in testing took a stalled part model from 73 to 85 overall in a single round.
+
+For stage 1: do not add detail. Build the character as one script that rebuilds every part from a parameters file (`build.py` plus `iterations/NN/params.json`, see the playbook): each later fix is then a changed number and a rerun, which is far cheaper than writing new modeling code every round. Save as `iterations/01/model.blend`.
 
 ### 6. The verify-and-fix loop
 
@@ -109,7 +115,7 @@ Repeat for iteration `NN`, starting at 01:
    - No iteration improved the best score by at least 1 point in the last 3, each with a different approach → **stalled**: go to step 7 and say what is blocking (usually references that contradict each other, or detail below what the views show).
    - With no limits set, at iteration 15 and every 10 after: show the user the current sheets and the trend and ask whether to continue.
    - Otherwise plan the next iteration.
-6. **Plan the fixes**: turn the measurements and findings into at most five concrete changes, ordered by the phase rules in `references/verification.md` (silhouette and proportions before forms, forms before colour, colour before texture detail). Take the direction of every shape fix from the overlay panel you looked at, not from memory of an earlier round. Each fix names the object, the place, the direction and the amount ("widen the shoulders by 4% of height on X", from the grid cells, not "improve the torso"). Write them to `iterations/NN+1/plan.md`.
+6. **Plan the fixes**: once the model is a joined mesh, a fix is one of: a changed blockout part (a limb in the wrong place, a part missing or too thin to survive joining) followed by a rerun of the whole coarse-to-fine schedule; a changed schedule (voxel sizes, iterations, `side_slab`, which views are fitted); a changed paint setting (`exclude` boxes, `min_facing`); or, for what the automatic route cannot reach, a manual step from the playbook. Turn the measurements and findings into at most five concrete changes, ordered by the phase rules in `references/verification.md` (silhouette and proportions before forms, forms before colour, colour before texture detail). Take the direction of every shape fix from the overlay panel you looked at, not from memory of an earlier round. Each fix names the object, the place, the direction and the amount ("widen the shoulders by 4% of height on X", from the grid cells, not "improve the torso"). Write them to `iterations/NN+1/plan.md`.
 7. **Apply**: start `iterations/NN+1/` from the current model, run each fix as a step file, check `stats()` (feet still on Z=0, centred, nothing outside `Character`), save `iterations/NN+1/model.blend`, and go round again.
 
 Never skip the render-and-compare after a change, and never report a score you did not get from `summary.json`.
@@ -134,7 +140,7 @@ Never skip the render-and-compare after a change, and never report a score you d
 The skill is installed correctly when all of these hold (run from this skill's folder):
 
 1. `SKILL.md` exists and its front matter has `name: character-modeler` and a `description`.
-2. Every file it points to exists: `scripts/image_metrics.py`, `scripts/blender_scene.py`, `scripts/blender_parts.py`, `scripts/budget.py`, `references/modeling-playbook.md`, `references/verification.md`, `references/run-files.md`, `references/pricing.json`.
+2. Every file it points to exists: `scripts/image_metrics.py`, `scripts/blender_scene.py`, `scripts/blender_parts.py`, `scripts/blender_fit.py`, `scripts/budget.py`, `references/modeling-playbook.md`, `references/verification.md`, `references/run-files.md`, `references/pricing.json`.
 3. Smoke test passes (exit code 0):
 
 ```sh
@@ -142,6 +148,7 @@ python3 scripts/image_metrics.py selftest
 python3 scripts/budget.py --help
 python3 -m py_compile scripts/blender_scene.py
 python3 -m py_compile scripts/blender_parts.py
+python3 -m py_compile scripts/blender_fit.py
 ```
 
 4. For a real run, also needed and not covered by the smoke test: a reachable Blender (MCP connection, `blender --version`, or `python3 -c "import bpy"`) that can render (see step 1 of the workflow). `image_metrics.py selftest` prints "skipped" when numpy or Pillow is missing; in that case run it through Blender: `blender --background --python scripts/image_metrics.py -- selftest`.

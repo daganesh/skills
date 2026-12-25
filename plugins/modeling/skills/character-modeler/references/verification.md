@@ -101,6 +101,18 @@ A real turnaround sheet (front, side, back; arms posed differently in each view;
 - Small features (face, glasses, bow tie) barely change `iou`, `delta_e` or `pixel_match`. Past a blockout, the numbers stop separating a better model from a worse one, and nudging parameters stalls: at that point the gain has to come from the modeling method (one joined mesh, sculpted forms, projected textures), not more rounds.
 - Sampling the reference (`image_metrics.py strip`) found that the vest ended 0.065 of the height higher than assumed, which no silhouette number showed. Sample garment boundaries and stripes before building them.
 
+## What the joined-mesh route did on the same sheet
+
+Starting from that stalled part model, one run of the coarse-to-fine route (`blender_fit.py`: join, fit, subdivide, fit, rejoin, fit, subdivide, paint; about 15 seconds before rendering) gave:
+
+| View | `iou` before / after | `delta_e` before / after | `pixel_match` before / after |
+|---|---|---|---|
+| front | 0.83 / 0.94 | 15.7 / 8.7 | 0.63 / 0.89 |
+| side | 0.80 / 0.95 | 22.8 / 17.0 | 0.49 / 0.71 |
+| back | 0.67 / 0.68 | 16.6 / 8.1 | 0.50 / 0.65 |
+
+Front and side pass the `standard` thresholds; the back does not and cannot while its arms are drawn in another pose. Painting the side drawing's hanging arm onto the body scored higher on the side view (pixel match 0.80) and was wrong in 3D, so it was excluded: when a view contradicts the model's pose, its numbers stop being a target. The turntable showed what the three views do not: a spiked nose, a doubled face at three-quarter angles and soft patches where paint was filled in. Always render and look at the turntable before calling a model matched.
+
 ## What the verification cannot tell
 
 Say these in the report rather than implying coverage: surfaces no reference shows (soles, under the arms, the back if no back view) are unverified; depth between the views is interpolated; topology quality, UV layout and suitability for rigging are not measured; colour is compared under flat lighting, not in a lit scene.
